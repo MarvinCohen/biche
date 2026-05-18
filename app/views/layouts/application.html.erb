@@ -10,6 +10,16 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
+    <%# ============================================================
+        FAVICON — logo "B." de la marque Biche.
+        Placé dans /public donc accessible directement via /favicon.jpg
+        (pas besoin d'asset pipeline). Le navigateur l'affiche dans :
+          - l'onglet du navigateur (favicon)
+          - l'écran d'accueil quand on ajoute le site sur iOS (apple-touch-icon)
+        ============================================================ %>
+    <link rel="icon" type="image/jpeg" href="/favicon.jpg">
+    <link rel="apple-touch-icon" href="/favicon.jpg">
+
     <!-- Polices Google : Cormorant Garamond (titres élégants) + Inter (texte courant) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
