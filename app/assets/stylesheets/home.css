@@ -204,8 +204,10 @@
 /* BLOC SHOP — BEST-SELLERS */
 
 /* Arche sombre identique au bloc fidélité */
+/* Couleur #3a2a1e = brun chaud aligné sur la carte "Offre du moment" de la
+   page Prestations, pour garder la même teinte d'arche sur tout le site */
 .shop-block {
-  background: var(--color-dark);
+  background: #3a2a1e;
   border-radius: 180px 180px 28px 28px / 100px 100px 28px 28px;
   padding: 50px 0 34px;
   color: #fff;
@@ -332,8 +334,10 @@
 .shop-btn:hover { background: rgba(255, 255, 255, 0.08); }
 
 /* BLOC FIDÉLITÉ */
+/* Couleur #3a2a1e = brun chaud aligné sur la carte "Offre du moment" de la
+   page Prestations, pour garder la même teinte d'arche sur tout le site */
 .fid-block {
-  background: var(--color-dark);
+  background: #3a2a1e;
   border-radius: 180px 180px 28px 28px / 100px 100px 28px 28px;
   padding: 50px 28px 34px;
   color: #fff;

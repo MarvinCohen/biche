@@ -48,6 +48,10 @@ export default class extends Controller {
     "recapEmpty",      // <div> état vide tant que rien n'est sélectionné
     "stepCircle",      // les 4 cercles d'étape (data-step="1|2|3|4")
     "stepLabel",       // les 4 labels d'étape
+    "effetStep",       // le <div.step-item> "Effet" dans l'indicateur du haut
+    "effetConnector",  // le trait de liaison juste avant "Effet"
+    "morphoNum",       // <div.s-num> "Étape 3" de la section Morphologie
+    "recapNum",        // <div.s-num> "Étape 4" de la section Recommandation
     "reserveLink"      // <a> "Je réserve cette pose →" — son href est mis à jour dynamiquement
   ]
 
@@ -92,6 +96,7 @@ export default class extends Controller {
     // Au chargement, on affiche/cache la section Effet selon la technique
     // (utile si on recharge la page avec un state déjà rempli)
     this.toggleEffetSection()
+    this.refreshStepNumbers()
     this.refreshRecap()
     this.refreshSteps()
   }
@@ -139,6 +144,10 @@ export default class extends Controller {
   techniqueValueChanged() {
     this.highlightTechniqueCards()
     this.toggleEffetSection()
+    // refreshStepNumbers() doit être appelé AVANT refreshSteps() : on renumérote
+    // d'abord les cercles (texte affiché), puis on applique les classes
+    // active/done/todo dessus.
+    this.refreshStepNumbers()
     this.refreshRecap()
     this.refreshSteps()
   }
@@ -192,6 +201,46 @@ export default class extends Controller {
     if (!this.hasEffetSectionTarget) return
     // .hidden est l'attribut HTML standard — propre, accessible, pas besoin de CSS
     this.effetSectionTarget.hidden = this.techniqueValue !== "volume"
+  }
+
+  // Numérotation dynamique des étapes selon la technique choisie.
+  //
+  // L'étape "Effet" n'a de sens QUE si la cliente choisit "volume". La section
+  // Effet est d'ailleurs cachée par défaut (cf. toggleEffetSection). On aligne
+  // donc la numérotation visible sur ce comportement :
+  //
+  //   - volume sélectionné        → 4 étapes : Technique(1) Effet(2) Morpho(3) Pose(4)
+  //   - cil à cil OU rien choisi  → 3 étapes : Technique(1) Morpho(2) Pose(3)
+  //
+  // Pourquoi cacher Effet aussi au chargement (rien choisi) ? Parce qu'à ce
+  // moment-là la section Effet est déjà invisible → afficher quand même "3"
+  // pour Morphologie crée une numérotation incohérente avec ce qu'on voit.
+  refreshStepNumbers() {
+    // On masque la pastille "Effet" tant que volume n'est pas explicitement
+    // choisi (donc également au chargement, quand techniqueValue === "").
+    const masquerEffet = this.techniqueValue !== "volume"
+
+    // 1) Cacher/montrer le step "Effet" dans la barre du haut + son connecteur
+    if (this.hasEffetStepTarget)      this.effetStepTarget.hidden      = masquerEffet
+    if (this.hasEffetConnectorTarget) this.effetConnectorTarget.hidden = masquerEffet
+
+    // 2) Renuméroter les cercles de l'indicateur du haut.
+    //    data-step="3" → "2" si Effet masqué, sinon reste "3".
+    //    data-step="4" → "3" si Effet masqué, sinon reste "4".
+    this.stepCircleTargets.forEach((circle) => {
+      const original = circle.dataset.step // "1" | "2" | "3" | "4"
+      let affiche = original
+      if (masquerEffet) {
+        if (original === "3") affiche = "2"
+        else if (original === "4") affiche = "3"
+        // "1" reste "1", "2" sera caché (effetStep masqué)
+      }
+      circle.textContent = affiche
+    })
+
+    // 3) Mettre à jour les "Étape X" en tête des sections Morphologie + Reco.
+    if (this.hasMorphoNumTarget) this.morphoNumTarget.textContent = masquerEffet ? "Étape 2" : "Étape 3"
+    if (this.hasRecapNumTarget)  this.recapNumTarget.textContent  = masquerEffet ? "Étape 3" : "Étape 4"
   }
 
   // Met à jour la carte récap (étape 4) en fonction du state actuel

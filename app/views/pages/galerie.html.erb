@@ -78,6 +78,9 @@
               <%# Photo uploadée via Active Storage, ou fond dégradé de fallback %>
               <% if photo.image.attached? %>
                 <%# Optimisations chargement :
+                    - optimized_image_url (helper applicatif) : URL Cloudinary DIRECTE
+                      avec auto-format (WebP/AVIF), auto-qualité et resize à 600px de
+                      large. Évite le 302 Rails et divise par 3-5 la taille des fichiers.
                     - Les 4 premières photos (au-dessus de la ligne de flottaison) :
                       loading="eager" + fetchpriority="high" → le navigateur les charge en
                       priorité absolue dès le HTML reçu, sans attendre la fin du parsing.
@@ -85,7 +88,7 @@
                       elles approchent du viewport (économise la bande passante mobile).
                     - decoding="async" : le décodage de l'image ne bloque pas le rendu
                       du reste de la page. %>
-                <%= image_tag photo.image,
+                <%= image_tag optimized_image_url(photo.image, width: 600),
                               class: "masonry-photo",
                               alt: photo.legende,
                               loading: idx < 4 ? "eager" : "lazy",
@@ -144,11 +147,13 @@
             <div class="avap-card">
               <div class="avap-split">
                 <%# Côté gauche : photo avant
+                    URL Cloudinary directe (helper optimized_image_url) en 500px de
+                    large, format auto (WebP/AVIF), qualité auto.
                     loading="lazy" + decoding="async" : la section avant/après est sous la
                     fold, on laisse le navigateur charger en différé pour ne pas concurrencer
                     les images du masonry visibles dès l'arrivée sur la page. %>
                 <div class="avap-side before" style="padding:0; overflow:hidden;">
-                  <%= image_tag photo.image,
+                  <%= image_tag optimized_image_url(photo.image, width: 500),
                                 alt: "Avant — #{photo.legende}",
                                 loading: "lazy",
                                 decoding: "async",
@@ -157,7 +162,7 @@
                 </div>
                 <%# Côté droit : photo après — mêmes attributs de chargement différé %>
                 <div class="avap-side after" style="padding:0; overflow:hidden;">
-                  <%= image_tag photo.image_apres,
+                  <%= image_tag optimized_image_url(photo.image_apres, width: 500),
                                 alt: "Après — #{photo.legende}",
                                 loading: "lazy",
                                 decoding: "async",
@@ -261,8 +266,9 @@
                   <%# Pas de fichier vidéo — miniature statique + bouton play décoratif %>
                   <% if video.miniature.attached? %>
                     <%# Miniatures vidéos en bas de page → chargement différé pour
-                        prioriser ce qui est immédiatement visible (masonry du haut). %>
-                    <%= image_tag video.miniature,
+                        prioriser ce qui est immédiatement visible (masonry du haut).
+                        URL Cloudinary directe en 400px (taille d'affichage card). %>
+                    <%= image_tag optimized_image_url(video.miniature, width: 400),
                                   style: "width:100%; height:100%; object-fit:cover; display:block;",
                                   alt: video.titre,
                                   loading: "lazy",

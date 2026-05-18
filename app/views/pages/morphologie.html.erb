@@ -60,25 +60,33 @@
       <p class="ph-intro">Composez votre regard en 4 étapes : technique, effet, morphologie. La carte de recommandation se met à jour automatiquement.</p>
     </div>
 
-    <%# ---- INDICATEUR D'ÉTAPES — 4 étapes ---- %>
-    <%# Les classes (active/done/todo) sont gérées par le Stimulus controller %>
+    <%# ---- INDICATEUR D'ÉTAPES ---- %>
+    <%# 4 étapes par défaut. Quand la cliente choisit "Cil à cil", le Stimulus
+        controller cache le step "Effet" (et son connecteur précédent) et
+        renumérote dynamiquement Morphologie en "2" et Ma pose en "3".
+        Les classes (active/done/todo) sont gérées par le Stimulus controller. %>
     <div class="steps-indicator">
       <div class="step-item">
         <div class="step-circle active" data-morphologie-target="stepCircle" data-step="1">1</div>
         <div class="step-label active" data-morphologie-target="stepLabel" data-step="1">Technique</div>
       </div>
-      <div class="step-connector"></div>
-      <div class="step-item">
+      <%# Connecteur juste avant "Effet" : caché en même temps que le step Effet
+          pour ne pas laisser un trait dans le vide. %>
+      <div class="step-connector" data-morphologie-target="effetConnector"></div>
+      <%# Step "Effet" : entièrement caché quand technique = cil à cil. %>
+      <div class="step-item" data-morphologie-target="effetStep">
         <div class="step-circle todo" data-morphologie-target="stepCircle" data-step="2">2</div>
         <div class="step-label" data-morphologie-target="stepLabel" data-step="2">Effet</div>
       </div>
       <div class="step-connector"></div>
       <div class="step-item">
+        <%# Le numéro affiché (3 par défaut) est réécrit en "2" si cil à cil. %>
         <div class="step-circle todo" data-morphologie-target="stepCircle" data-step="3">3</div>
         <div class="step-label" data-morphologie-target="stepLabel" data-step="3">Morphologie</div>
       </div>
       <div class="step-connector"></div>
       <div class="step-item">
+        <%# Numéro 4 par défaut, réécrit en "3" si cil à cil. %>
         <div class="step-circle todo" data-morphologie-target="stepCircle" data-step="4">4</div>
         <div class="step-label" data-morphologie-target="stepLabel" data-step="4">Ma pose</div>
       </div>
@@ -235,7 +243,9 @@
         Chaque carte : grande photo + petit pictogramme SVG en overlay.
     ============================================================ %>
     <section class="sec sec-alt">
-      <div class="s-num">Étape 3</div>
+      <%# Numéro d'étape rendu dynamique via Stimulus : "3" par défaut (avec
+          Effet), "2" quand la technique est cil à cil (Effet sauté). %>
+      <div class="s-num" data-morphologie-target="morphoNum">Étape 3</div>
       <h2 class="s-h2">Ma morphologie</h2>
       <p class="s-sub">Sélectionnez votre forme d'yeux. Certaines poses sont plus flatteuses selon la morphologie.</p>
 
@@ -404,7 +414,8 @@
         Dès qu'une option est choisie → carte récap visible.
     ============================================================ %>
     <section class="sec" id="result-section">
-      <div class="s-num">Étape 4</div>
+      <%# Numéro dynamique : "4" par défaut, "3" quand cil à cil. %>
+      <div class="s-num" data-morphologie-target="recapNum">Étape 4</div>
       <h2 class="s-h2">Votre recommandation</h2>
 
       <%# État vide — affiché tant que la cliente n'a rien sélectionné %>

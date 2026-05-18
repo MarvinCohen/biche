@@ -256,8 +256,11 @@ body {
 .nav-menu-close {
   width: 32px; height: 32px;
   border-radius: 50%;
-  background: var(--color-surface-soft);
-  border: none;
+  /* Fond #e2dbd2 (--color-border) au lieu de --color-surface-soft (#f0ede8)
+     qui se confondait avec le beige du drawer (#f5ede2) et rendait la croix
+     invisible. On ajoute aussi un trait fin pour bien détacher le bouton. */
+  background: var(--color-border);
+  border: 1px solid #d4cbbd;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -291,10 +294,14 @@ body {
   background: #ece2d3;
 }
 
-/* Séparateur visuel entre sections */
+/* Séparateur entre sections (Avis|FAQ, Shop|Mon espace cliente).
+   On garde un petit espacement vertical pour aérer entre les groupes, mais
+   sans bande visible : le fond reprend exactement le beige du drawer
+   (--color-nude #f5ede2) → le <hr> disparaît visuellement tout en gardant
+   son rôle de respiration entre les groupes. */
 .nav-menu-sep {
   height: 6px;
-  background: var(--color-surface-soft);
+  background: var(--color-nude);
   border: none;
   margin: 0;
 }
