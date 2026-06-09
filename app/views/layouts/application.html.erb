@@ -20,6 +20,20 @@
     <link rel="icon" type="image/jpeg" href="/favicon.jpg">
     <link rel="apple-touch-icon" href="/favicon.jpg">
 
+    <%# ============================================================
+        PWA (Progressive Web App)
+        - manifest.json : déclare le nom, les icônes, le mode standalone
+          → permet à Chrome/Android de proposer "Installer l'app"
+        - theme-color : couleur de la barre système en mode installé
+        - apple-mobile-web-app-capable : autorise l'install sur iOS Safari
+          (via "Ajouter à l'écran d'accueil")
+        ============================================================ %>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2e2926">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Biche.">
+
     <!-- Polices Google : Cormorant Garamond (titres élégants) + Inter (texte courant) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,11 +61,12 @@
     <%= yield :head %>
 
     <%# ============================================================
-        MODE DESKTOP DÉSACTIVÉ TEMPORAIREMENT
-        Pour réactiver : décommenter la ligne ci-dessous ET le bloc
-        <nav class="nav-desktop"> plus bas dans le body.
+        DESKTOP — feuille de style chargée EN DERNIER
+        Cascade : application + pages mobiles d'abord, puis desktop.css
+        override via @media (min-width: 1024px). En dessous de 1024px,
+        aucune règle de desktop.css ne s'active : le mobile reste intact.
     ============================================================ %>
-    <%# = stylesheet_link_tag "desktop", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "desktop", "data-turbo-track": "reload" %>
   </head>
 
   <%# `data-admin` exposé à tout le JS : permet au script en bas de page
@@ -70,37 +85,70 @@
       <div class="flash flash--alert" data-controller="flash" data-flash-delay-value="6000"><%= alert %></div>
     <% end %>
 
-    <%# ============================================================ %>
-    <%# NAV DESKTOP HORIZONTALE — DÉSACTIVÉE TEMPORAIREMENT          %>
-    <%# Pour réactiver : remplacer "if false" par "if true" ci-       %>
-    <%# dessous ET décommenter le stylesheet_link_tag "desktop".      %>
-    <%# On utilise un bloc Ruby "if false" plutôt qu'un commentaire   %>
-    <%# ERB multi-ligne, car ERB ne sait pas commenter un bloc qui    %>
-    <%# contient lui-même des balises ERB de sortie.                  %>
-    <%# ============================================================ %>
-    <% if false %>
-      <nav class="nav-desktop" aria-label="Navigation principale desktop">
-        <%= link_to "Biche.", root_path, class: "nav-desktop-logo" %>
+    <%# ============================================================
+        NAV DESKTOP HORIZONTALE — visible uniquement >= 1024px
+        Cachée en CSS sur mobile (.nav-desktop { display: none })
+        Affichée en flex fixe sur desktop via desktop.css.
+        Les pages publiques ont chacune leur .nav mobile (avec burger),
+        qui est masquée en CSS au-dessus de 1024px.
+    ============================================================ %>
+    <nav class="nav-desktop" aria-label="Navigation principale desktop">
+      <%# Logo "Biche." à gauche %>
+      <%= link_to "Biche.", root_path, class: "nav-desktop-logo" %>
 
-        <div class="nav-desktop-links">
-          <%= link_to "Accueil",      root_path,        class: "nav-desktop-link" %>
-          <%= link_to "Prestations",  prestations_path, class: "nav-desktop-link" %>
-          <%= link_to "Galerie",      galerie_path,     class: "nav-desktop-link" %>
-          <%= link_to "À propos",     about_path,       class: "nav-desktop-link" %>
-          <%= link_to "Contact",      contact_path,     class: "nav-desktop-link" %>
-          <%= link_to "Shop",         shop_path,        class: "nav-desktop-link" %>
-        </div>
+      <%# Liens principaux centrés — version épurée (5 essentiels) %>
+      <%# Les liens secondaires (Avis, FAQ, Shop, Contact) restent accessibles %>
+      <%# via le footer et le menu burger sur les pages dédiées. %>
+      <div class="nav-desktop-links">
+        <%= link_to "Accueil",         root_path,         class: "nav-desktop-link" %>
+        <%= link_to "Prestations",     prestations_path,  class: "nav-desktop-link" %>
+        <%= link_to "Galerie",         galerie_path,      class: "nav-desktop-link" %>
+        <%= link_to "Guide morpho",    morphologie_path,  class: "nav-desktop-link" %>
+        <%= link_to "À propos",        about_path,        class: "nav-desktop-link" %>
+      </div>
 
-        <div class="nav-desktop-cta-wrap">
-          <% if user_signed_in? %>
-            <%= link_to "Mon espace", espace_cliente_root_path, class: "nav-desktop-account" %>
-          <% else %>
-            <%= link_to "Connexion", new_user_session_path, class: "nav-desktop-account" %>
+      <%# Bloc compte + CTA à droite %>
+      <div class="nav-desktop-cta-wrap">
+        <% if user_signed_in? %>
+          <%# Icône silhouette + label "Mon espace" %>
+          <%= link_to espace_cliente_root_path, class: "nav-desktop-account", aria: { label: "Mon espace cliente" } do %>
+            <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <circle cx="9" cy="6.5" r="3" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M2.5 16c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <span>Mon espace</span>
           <% end %>
-          <%= link_to "Réserver", new_booking_path, class: "nav-desktop-cta" %>
-        </div>
-      </nav>
-    <% end %>
+        <% else %>
+          <%# Icône silhouette + label "Connexion" %>
+          <%= link_to new_user_session_path, class: "nav-desktop-account", aria: { label: "Se connecter" } do %>
+            <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <circle cx="9" cy="6.5" r="3" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M2.5 16c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <span>Connexion</span>
+          <% end %>
+        <% end %>
+
+        <%# Bouton "Installer l'app" — caché par défaut, affiché par le
+            Stimulus controller quand le navigateur permet l'installation
+            (beforeinstallprompt sur Chrome/Android, ou iOS Safari).
+            Disparaît automatiquement si l'app est déjà installée. %>
+        <button type="button"
+                class="nav-desktop-install"
+                data-controller="pwa-install"
+                data-action="click->pwa-install#install"
+                aria-label="Installer l'application Biche."
+                hidden>
+          <svg width="14" height="14" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M9 2 L9 11 M5 8 L9 12 L13 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 14 L3 16 L15 16 L15 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <span>Installer l'app</span>
+        </button>
+
+        <%= link_to "Réserver", new_booking_path, class: "nav-desktop-cta" %>
+      </div>
+    </nav>
 
     <!-- Contenu principal de chaque page -->
     <%= yield %>
@@ -153,6 +201,22 @@
           <%= link_to "Créer un compte", new_user_registration_path, class: "nav-menu-link" %>
         <% end %>
       </div>
+
+      <%# Bouton "Installer l'app" — caché par défaut, géré par le Stimulus
+          controller pwa-install (affiché si installable, masqué si déjà
+          installé). Style discret aligné sur les liens du menu. %>
+      <button type="button"
+              class="nav-menu-install"
+              data-controller="pwa-install"
+              data-action="click->pwa-install#install"
+              aria-label="Installer l'application Biche. sur votre téléphone"
+              hidden>
+        <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M9 2 L9 11 M5 8 L9 12 L13 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M3 14 L3 16 L15 16 L15 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span>Installer l'app</span>
+      </button>
 
       <%# Bouton CTA principal %>
       <%= link_to "Prendre rendez-vous", new_booking_path, class: "nav-menu-link-cta" %>
@@ -266,6 +330,27 @@
           }
         }
       })();
+    </script>
+
+    <%# ============================================================
+        ENREGISTREMENT DU SERVICE WORKER (PWA)
+        Indispensable pour que Chrome propose "Installer l'app".
+        Le SW vit dans app/views/pwa/service-worker.js et est servi
+        sur /service-worker via la route rails/pwa#service_worker.
+        ============================================================ %>
+    <script>
+      // Vérifie que le navigateur supporte les Service Workers
+      // (tous les navigateurs modernes — pas IE)
+      if ('serviceWorker' in navigator) {
+        // On enregistre une fois la page chargée pour ne pas ralentir
+        // le premier rendu
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('/service-worker').catch(function(err) {
+            // Silencieux en prod, on logge en dev si ça plante
+            console.warn('SW registration failed:', err);
+          });
+        });
+      }
     </script>
 
   </body>

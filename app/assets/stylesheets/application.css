@@ -322,6 +322,36 @@ body {
   text-decoration: none;
 }
 
+/* Bouton "Installer l'app" dans le menu burger mobile —
+   style ghost (contour fin) pour ne pas rivaliser avec le CTA Réserver.
+   Reste caché tant que le navigateur n'a pas dit que l'install est
+   possible (le Stimulus controller pwa-install retire l'attribut [hidden]). */
+.nav-menu-install {
+  /* display: flex pour aligner icône + texte sur la même ligne */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 24px 8px;
+  padding: 12px;
+  background: transparent;
+  color: var(--color-dark);
+  border: 1px solid var(--color-border);
+  border-radius: 40px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* L'attribut HTML [hidden] est neutralisé par display: flex ci-dessus —
+   on force display: none quand hidden est posé par le Stimulus controller. */
+.nav-menu-install[hidden] {
+  display: none !important;
+}
+
 /* Pied du menu : infos contact */
 .nav-menu-footer {
   padding: 20px 24px;

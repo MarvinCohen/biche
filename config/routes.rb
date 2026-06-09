@@ -180,6 +180,18 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   # ============================================================
+  # PWA — Progressive Web App
+  # ------------------------------------------------------------
+  # Rails sert directement les fichiers présents dans app/views/pwa/ :
+  #   - /manifest.json    → définit nom, icônes, couleur, mode d'affichage
+  #   - /service-worker.js → script qui tourne en arrière-plan
+  # Ces 2 routes sont nécessaires pour que le navigateur propose
+  # "Installer l'application" sur Chrome/Android.
+  # ============================================================
+  get "manifest"       => "rails/pwa#manifest",       as: :pwa_manifest
+  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+
+  # ============================================================
   # PAGE D'ACCUEIL
   # ============================================================
   root to: "pages#home"

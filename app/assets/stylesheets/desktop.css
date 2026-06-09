@@ -1,276 +1,181 @@
 /* ============================================================
-   DESKTOP.CSS — Adaptations responsive pour tablette et desktop
+   DESKTOP.CSS — Biche. version desktop éditoriale
    ============================================================
-   Ce fichier contient UNIQUEMENT les règles qui s'appliquent
-   à partir de 768px (tablette) et 1024px (desktop).
+   Pivot unique : 1024px.
+     - < 1024px : 100% du CSS mobile (aucune règle ici ne s'active)
+     - >= 1024px : version desktop pleine page, container 1280px
 
-   Le CSS mobile (< 768px) reste intact dans application.css,
-   home.css, prestations.css, etc.
+   Philosophie :
+   1. Mobile intact — on ne touche RIEN sous 1024px
+   2. Pas de "mockup phone" sur desktop — le site occupe l'écran
+   3. Typographie ample (Cormorant Garamond jusqu'à 92px en hero)
+   4. Espaces blancs généreux (sections en padding 120px verticaux)
+   5. Hover states soignés, animations subtiles
 
-   Logique de cascade :
-   - On charge ce fichier EN DERNIER dans app.css
-   - Donc ses règles écrasent celles du mobile sur grand écran
-   - Sur mobile (< 768px), aucune règle de ce fichier ne s'active
-
-   Breakpoints :
-   - ≥ 768px  → tablette (mockup phone retiré, layouts 2 colonnes)
-   - ≥ 1024px → desktop (sidebars, grilles 3-4 col, nav horizontale)
+   Inspiration : Aesop, La Bouche Rouge, Officine Universelle Buly
    ============================================================ */
 
 
 /* ============================================================
-   PHASE 1 — FONDATIONS GLOBALES (≥ 768px)
-   Neutralisation du mockup téléphone, élargissement du wrap,
-   nav desktop, footer multi-colonnes.
+   VARIABLES DESKTOP — root level (toujours dispo)
    ============================================================ */
 
-@media (min-width: 768px) {
+:root {
+  /* Largeur max du contenu centré */
+  --container-max: 1280px;
+  /* Padding horizontal des sections (gauche + droite) */
+  --container-pad: 60px;
+  /* Hauteur de la nav desktop fixe (offset du body en padding-top) */
+  --nav-h: 76px;
+  /* Padding vertical par défaut des sections .sec */
+  --section-pad-y: 120px;
+  /* Brun chaud utilisé pour les arches Fidélité / Shop / Offre du moment */
+  --color-deep: #3a2a1e;
+}
 
-  /* ---- BODY : on retire le fond sombre extérieur et on aère ---- */
+
+/* ============================================================
+   NAV DESKTOP — règle de base (mobile : cachée)
+   On la déclare ici hors media-query pour que la nav-desktop
+   présente dans le layout reste invisible sur mobile.
+   ============================================================ */
+
+.nav-desktop { display: none; }
+
+
+/* ============================================================
+   ≥ 1024px — VERSION DESKTOP COMPLETE
+   Tout le reste du fichier est dans cette media-query.
+   ============================================================ */
+
+@media (min-width: 1024px) {
+
+  /* ============================================================
+     PHASE 1.1 — RESET DU "MOCKUP PHONE"
+     Le mobile simule un téléphone (.wrap centré sombre + .phone
+     avec border-radius). On neutralise tout ça en desktop pour
+     occuper la pleine largeur.
+     ============================================================ */
+
   body {
-    /* Fond clair au lieu du fond sombre du "mockup phone" */
+    /* Fond clair uniforme (plus de fond extérieur sombre) */
     background: var(--color-nude);
-    /* Padding réduit : plus besoin de marge autour du téléphone simulé */
+    padding: 0;
+    /* Décalage pour passer SOUS la nav-desktop fixe */
+    padding-top: var(--nav-h);
+  }
+
+  /* Le conteneur .wrap (et .admin-wrap) ne contraint plus la largeur */
+  .wrap,
+  .admin-wrap {
+    max-width: 100%;
+    margin: 0;
     padding: 0;
   }
 
-  /* ---- WRAP : on élargit le conteneur central jusqu'à 1200px ---- */
-  .wrap {
-    /* Largeur max plus généreuse pour vrai layout desktop */
-    max-width: 100%;
-    margin: 0 auto;
-  }
-
-  /* ---- PHONE : on retire les coins arrondis et l'ombre du mockup ---- */
-  .phone {
-    /* Plus de border-radius : le contenu prend toute la page */
-    border-radius: 0;
-    /* Plus d'ombre : on n'imite plus un téléphone */
-    box-shadow: none;
-    /* Fond toujours nude pour cohérence avec body */
-    background: var(--color-nude);
-    /* Hauteur min pour éviter que le footer remonte sur les pages courtes */
-    min-height: 100vh;
-  }
-
-  /* ---- ADMIN-WRAP / ADMIN-PHONE : même traitement que .wrap / .phone ---- */
-  .admin-wrap {
-    max-width: 100%;
-  }
-
+  /* Le "téléphone" devient un conteneur transparent pleine largeur */
+  .phone,
   .admin-phone {
-    border-radius: 0;
-    box-shadow: 0 0 0 transparent;
-    min-height: 100vh;
+    /* On utilise !important pour battre les border-radius inline du mobile */
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: var(--color-nude);
+    min-height: calc(100vh - var(--nav-h));
+    max-width: 100%;
+    margin: 0;
   }
 
-  /* ---- NAV : on prépare le passage en mode desktop ---- */
-  /* La nav reste en absolute sur les pages avec hero (pages.html, etc.) */
-  /* Mais on ajoute du padding horizontal et on aligne sur 1200px max */
-  .nav {
-    padding: 18px 40px;
-    /* Sur certaines pages la nav reste collée au top via position absolute */
-  }
+  /* Cache la nav mobile (avec son burger) sur chaque page publique
+     — la nav-desktop du layout prend le relais */
+  .nav { display: none !important; }
 
-  /* Logo plus grand sur desktop */
-  .logo-mini {
-    font-size: 26px;
-  }
-
-  /* ---- BURGER : caché en desktop (≥ 1024px), on garde la nav horizontale ---- */
-  /* Voir bloc ≥ 1024px plus bas pour cacher le burger et afficher .nav-desktop-links */
-
-  /* ---- FOOTER : multi-colonnes ---- */
-  .footer {
-    padding: 60px 40px 32px;
-  }
-
-  .footer-logo {
-    font-size: 48px;
-  }
-
-  /* On centre l'ensemble du footer dans un container 1200px */
-  .footer > * {
-    max-width: 1200px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .footer-links {
-    gap: 32px;
-    margin-bottom: 24px;
-  }
-
-  .footer-links a {
-    font-size: 12px;
-  }
-
-  .footer-copy {
-    font-size: 11px;
-  }
-
-  /* ---- TITRES DE SECTIONS : plus généreux en desktop ---- */
-  .s-h2 {
-    font-size: 42px;
-    margin-bottom: 14px;
-  }
-
-  .s-sub {
-    font-size: 14px;
-    max-width: 560px;
-    margin-left: auto;
-    margin-right: auto;
-    margin-bottom: 40px;
-  }
-
-  .s-tag {
-    font-size: 11px;
-    margin-bottom: 14px;
-  }
-
-  /* ---- SECTIONS : padding plus aéré ---- */
-  .sec {
-    padding: 80px 40px;
-  }
-
-  /* ---- FLASH MESSAGES : repositionnés en haut au lieu de bas ---- */
-  .flash {
-    bottom: auto;
-    top: 80px;
-    max-width: 480px;
-    font-size: 13px;
-    padding: 14px 28px;
-  }
-}
+  /* Cache aussi le burger (présent dans le layout mobile global) */
+  .burger { display: none; }
 
 
-/* ============================================================
-   NAV DESKTOP HORIZONTALE (≥ 1024px)
-   À partir de 1024px, on cache le burger et on affiche
-   les liens directement dans la nav.
-   ============================================================ */
+  /* ============================================================
+     PHASE 1.2 — NAV DESKTOP FIXÉE
+     Barre horizontale en haut, fond glassmorphism (backdrop blur),
+     logo gauche / liens centrés / compte + CTA à droite.
+     ============================================================ */
 
-@media (min-width: 1024px) {
-
-  /* ---- Cacher le burger en desktop ---- */
-  .burger {
-    display: none;
-  }
-
-  /* ---- NAV : devient une vraie barre horizontale fixe ---- */
-  .nav {
-    /* Padding plus généreux pour aérer */
-    padding: 20px 60px;
-    /* Beige chaud aligné sur le global (#f5ede2) pour cohérence desktop. */
-    background: rgba(245, 237, 226, 0.96);
-  }
-
-  /* ---- Liens desktop dans la nav ---- */
-  /* Ces liens sont ajoutés dans application.html.erb,
-     ils sont cachés en mobile (display: none par défaut) */
-  .nav-desktop-links {
-    display: flex;
-    align-items: center;
-    gap: 32px;
-    /* Centré horizontalement dans la nav */
-    flex: 1;
-    justify-content: center;
-  }
-
-  .nav-desktop-link {
-    font-size: 12px;
-    color: var(--color-dark);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    text-decoration: none;
-    font-weight: 500;
-    transition: color 0.2s;
-  }
-
-  .nav-desktop-link:hover {
-    color: var(--color-accent);
-  }
-
-  /* Lien CTA "Réserver" : style bouton */
-  .nav-desktop-cta {
-    background: var(--color-dark);
-    color: #fff;
-    padding: 10px 22px;
-    border-radius: var(--border-radius-pill);
-    font-size: 11px;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    text-decoration: none;
-    font-weight: 500;
-    transition: opacity 0.2s;
-  }
-
-  .nav-desktop-cta:hover {
-    opacity: 0.85;
-  }
-
-  /* Lien espace cliente / connexion à droite */
-  .nav-desktop-account {
-    font-size: 12px;
-    color: var(--color-dark);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    text-decoration: none;
-    font-weight: 500;
-  }
-
-  .nav-desktop-account:hover {
-    color: var(--color-accent);
-  }
-}
-
-/* ============================================================
-   NAV DESKTOP — règles de base (mobile + desktop)
-   Par défaut (mobile) : la nav-desktop entière est cachée.
-   À partir de 1024px : elle s'affiche en barre horizontale fixe.
-   ============================================================ */
-
-/* Mobile par défaut : on cache totalement la nav desktop */
-/* (le burger de la nav mobile reste actif sur chaque page) */
-.nav-desktop {
-  display: none;
-}
-
-/* À partir de 1024px : on affiche la nav desktop en barre horizontale fixe */
-@media (min-width: 1024px) {
-
-  /* Conteneur principal de la nav : flex horizontal, fixé en haut */
   .nav-desktop {
+    /* Affichage en flex 3 zones (logo / liens / cta) */
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    /* Position fixe au-dessus de tout le contenu */
+    /* Fixée en haut, occupe toute la largeur */
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
-    z-index: 50;
-    /* Padding horizontal généreux + fond légèrement opaque pour lisibilité */
-    padding: 18px 60px;
-    background: rgba(247, 245, 242, 0.96);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--color-border);
+    /* Au-dessus de tout (overlay menu, modals, etc.) */
+    z-index: 100;
+    /* Padding horizontal aligné sur les sections */
+    padding: 16px var(--container-pad);
+    /* Fond translucide pour effet "verre dépoli" sur les photos */
+    background: rgba(247, 245, 242, 0.88);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    /* Liseré très fin en bas */
+    border-bottom: 1px solid rgba(46, 41, 38, 0.06);
     gap: 32px;
   }
 
-  /* Logo "Biche." à gauche */
+  /* Logo "Biche." à gauche — Cormorant italique, gros */
   .nav-desktop-logo {
     font-family: var(--font-serif);
-    font-size: 26px;
-    color: var(--color-dark);
+    font-size: 28px;
     font-style: italic;
+    color: var(--color-dark);
     text-decoration: none;
     font-weight: 500;
+    letter-spacing: -0.5px;
+    /* Empêche le logo de rétrécir si trop de liens au centre */
     flex-shrink: 0;
   }
 
-  /* Wrapper côté droit : compte + CTA côte à côte */
+  /* Liste des liens — centrée, prend tout l'espace restant */
+  .nav-desktop-links {
+    display: flex;
+    align-items: center;
+    /* Gap réduit car beaucoup de liens (9) — équilibrage typographique */
+    gap: 28px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* Lien individuel — uppercase fin avec underline animé au hover */
+  .nav-desktop-link {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    color: var(--color-dark);
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 400;
+    /* Position relative pour ancrer le pseudo-élément underline */
+    position: relative;
+    padding: 6px 0;
+    transition: color 0.25s ease;
+    /* Empêche le retour à la ligne sur "Guide morpho" */
+    white-space: nowrap;
+  }
+
+  /* Underline animé qui pousse de gauche à droite au hover */
+  .nav-desktop-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 0;
+    height: 1px;
+    background: var(--color-dark);
+    transition: width 0.3s ease;
+  }
+
+  .nav-desktop-link:hover::after { width: 100%; }
+
+  /* Wrapper côté droit : compte + CTA réserver */
   .nav-desktop-cta-wrap {
     display: flex;
     align-items: center;
@@ -278,761 +183,1303 @@
     flex-shrink: 0;
   }
 
-  /* Cacher la nav mobile (.nav avec burger) qui est dans chaque page */
-  /* Le burger reste utile pour les pages où on ne veut pas la nav-desktop,
-     mais ici on cache la nav mobile complètement sur grand écran */
-  .nav {
-    display: none;
-  }
-
-  /* Décaler le contenu vers le bas pour laisser la place à la nav-desktop fixe */
-  /* La nav-desktop fait environ 70px de haut (18+18 padding + 26 logo + bordure) */
-  body {
-    padding-top: 72px;
-  }
-
-  /* Mais sur les pages avec hero qui démarre en haut, on neutralise ce padding */
-  /* car le hero a déjà un padding-top suffisant */
-  /* Note : pas de override automatique — chaque page s'adapte via son padding */
-
-  /* ---- PAGES ADMIN : on masque la nav-desktop globale ---- */
-  /* L'admin a sa propre .admin-nav sombre, on ne veut pas 2 barres empilées */
-  /* :has() permet de cibler le body qui contient un .admin-phone */
-  body:has(.admin-phone) .nav-desktop {
-    display: none;
-  }
-
-  /* Et on retire le padding-top du body sur les pages admin */
-  body:has(.admin-phone) {
-    padding-top: 0;
-  }
-}
-
-
-/* ============================================================
-   PHASE 2 — HOMEPAGE (≥ 768px)
-   Hero 50/50, carousels en grilles, blocs côte à côte.
-   ============================================================ */
-
-@media (min-width: 768px) {
-
-  /* ---- HERO : photo + texte côte à côte ---- */
-  .hero {
-    /* Padding-top plus généreux (sous la nav fixe) */
-    padding: 140px 60px 80px;
-    /* Mise en flex pour 2 colonnes */
-    display: flex;
+  /* Lien "Mon espace" / "Connexion" avec icône silhouette */
+  .nav-desktop-account {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 60px;
-    /* Hauteur min pour avoir un vrai effet "écran d'accueil" */
-    min-height: 70vh;
-    text-align: left;
+    gap: 8px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    color: var(--color-dark);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 400;
+    transition: color 0.25s ease;
   }
 
-  /* Le grand "B." décoratif devient encore plus grand */
-  .hero-big-b {
-    font-size: 480px;
+  .nav-desktop-account:hover { color: var(--color-accent); }
+
+  /* Bouton CTA principal "Réserver" — pill foncée */
+  .nav-desktop-cta {
+    background: var(--color-dark);
+    color: #fff;
+    padding: 12px 28px;
+    border-radius: 50px;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 500;
+    /* Transition multi-propriété pour hover sophistiqué */
+    transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
   }
 
-  /* La photo de Syam à gauche, plus grande */
-  .hero-photo {
-    width: 320px;
-    height: 320px;
-    margin: 0;
-    flex-shrink: 0;
+  .nav-desktop-cta:hover {
+    /* Brun chaud au lieu du brun foncé (cohérent avec arches) */
+    background: var(--color-deep);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(46, 41, 38, 0.18);
   }
 
-  /* Le contenu textuel à droite, aligné à gauche */
-  .hero-content {
-    max-width: 480px;
-    text-align: left;
+  /* Bouton "Installer l'app" — discret, type "ghost" à droite du compte.
+     Reste caché tant que le navigateur ne signale pas que l'install est
+     possible (gestion par le Stimulus controller pwa-install qui pose
+     ou retire l'attribut HTML [hidden] sur le bouton). */
+  .nav-desktop-install {
+    /* Fond transparent, juste un contour fin — pas concurrent du CTA Réserver */
+    background: transparent;
+    color: var(--color-dark);
+    border: 1px solid var(--color-border);
+    padding: 9px 16px;
+    border-radius: 50px;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    font-weight: 500;
+    cursor: pointer;
+    /* Aligne l'icône SVG et le texte verticalement */
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
   }
 
-  .hero-h1 {
-    font-size: 64px;
+  .nav-desktop-install:hover {
+    background: var(--color-cream);
+    border-color: var(--color-dark);
+  }
+
+  /* L'attribut HTML [hidden] est neutralisé par display: inline-flex —
+     on force display: none quand hidden est posé par Stimulus. */
+  .nav-desktop-install[hidden] {
+    display: none !important;
+  }
+
+  /* ---- ADMIN : on cache la nav-desktop ----
+     Les pages admin ont leur propre .admin-nav sombre — on évite
+     l'empilement de 2 barres. :has() cible le body parent. */
+  body:has(.admin-phone) .nav-desktop { display: none; }
+
+  /* Et on retire le padding-top puisqu'il n'y a plus de nav fixe */
+  body:has(.admin-phone) { padding-top: 0; }
+
+
+  /* ============================================================
+     PHASE 1.3 — SECTIONS GLOBALES + TYPOGRAPHIE
+     Padding vertical généreux, container max 1280px centré,
+     titres ample en Cormorant.
+     ============================================================ */
+
+  /* Toutes les sections .sec ont un padding vertical éditorial */
+  .sec {
+    padding: var(--section-pad-y) var(--container-pad);
+    position: relative;
+  }
+
+  /* Les enfants directs de .sec sont contraints au container max */
+  /* sauf si la section contient un map-embed (pleine largeur, voir plus bas) */
+  .sec > * {
+    max-width: var(--container-max);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Tag (petit label uppercase au-dessus du titre) */
+  .s-tag {
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    margin-bottom: 18px;
+  }
+
+  /* Titre de section H2 — Cormorant large */
+  .s-h2 {
+    font-family: var(--font-serif);
+    font-size: 56px;
+    line-height: 1.08;
+    font-weight: 300;
+    letter-spacing: -1.5px;
     margin-bottom: 24px;
   }
 
-  .hero-p {
+  /* Sous-titre / intro */
+  .s-sub {
     font-size: 15px;
-    margin-bottom: 36px;
+    line-height: 1.7;
+    color: var(--color-muted);
+    max-width: 520px;
+    margin-bottom: 64px;
   }
 
-  .hero-sup {
-    font-size: 11px;
-    margin-bottom: 20px;
+
+  /* ============================================================
+     PHASE 1.4 — FOOTER 4 COLONNES (éditorial sombre)
+     Logo + tag à gauche, liens en ligne séparés par liserés,
+     copyright en bas.
+     ============================================================ */
+
+  .footer {
+    padding: 100px var(--container-pad) 40px;
+    background: var(--color-dark);
+    color: rgba(255, 255, 255, 0.7);
+    text-align: left;
   }
 
-  /* ---- CAROUSEL PRESTATIONS → GRILLE 4 COLONNES ---- */
-  /* En mobile c'est un carousel scrollable, en desktop on étale tout */
-  .carousel {
-    /* On désactive le scroll horizontal */
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
-    overflow: visible;
-    /* On centre dans un container max 1200px */
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 40px 20px;
+  /* Chaque enfant du footer s'inscrit dans le container max */
+  .footer > * {
+    max-width: var(--container-max);
+    margin-left: auto;
+    margin-right: auto;
   }
 
-  /* Les cartes prennent toute la largeur de leur cellule de grille */
-  .presta-card {
-    flex: none;
-    width: 100%;
+  /* Logo géant en Cormorant italique */
+  .footer-logo {
+    font-family: var(--font-serif);
+    font-size: 72px;
+    font-style: italic;
+    margin-bottom: 8px;
+    color: #fff;
+    letter-spacing: -1px;
   }
 
-  /* ---- Cacher les contrôles du carousel en desktop (dots, flèches) ---- */
-  .carousel-controls,
-  .swipe-hint {
-    display: none;
-  }
-
-  /* ---- BLOCS FIDÉLITÉ + SHOP : côte à côte ---- */
-  /* En mobile ils sont empilés, en desktop on les met sur 2 colonnes */
-  /* Astuce : on cible les sections .sec qui contiennent .fid-block ou .shop-block */
-  /* Comme on ne peut pas modifier le HTML facilement, on stylise les blocs eux-mêmes */
-  .fid-block,
-  .shop-block {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 70px 40px 50px;
-  }
-
-  .fid-title,
-  .shop-title {
-    font-size: 32px;
-  }
-
-  .fid-sub,
-  .shop-sub {
+  /* Tagline sous le logo */
+  .footer-tag {
     font-size: 14px;
-    max-width: 480px;
-    margin-left: auto;
-    margin-right: auto;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 60px;
+    letter-spacing: 1px;
   }
 
-  /* ---- SHOP CAROUSEL → grille 3 colonnes ---- */
-  .shop-carousel {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    overflow: visible;
-    max-width: 800px;
-    margin: 0 auto;
-  }
-
-  .shop-card {
-    flex: none;
-  }
-
-  /* ---- SECTION LOCALISATION : map + adresse côte à côte ---- */
-  /* La forme blob organique est gardée mais agrandie */
-  .map-embed {
-    height: 320px;
-    max-width: 600px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  /* ---- SECTION ACCESSIBILITÉ ---- */
-  .access-section {
-    padding: 80px 40px;
-    max-width: 800px;
-    margin: 0 auto;
-  }
-
-  .access-title {
-    font-size: 38px;
-    margin-bottom: 32px;
-  }
-
-  .access-list {
-    max-width: 480px;
-    gap: 18px;
-  }
-
-  .access-list li {
-    font-size: 15px;
-  }
-}
-
-
-/* ============================================================
-   PHASE 3 — PRESTATIONS (≥ 768px)
-   Catalogue grille 3 col, pills filtre centrées, accordion centré.
-   ============================================================ */
-
-@media (min-width: 768px) {
-
-  /* ---- HEADER DE PAGE PRESTATIONS ---- */
-  .page-header {
-    padding: 160px 40px 80px;
-  }
-
-  .ph-title {
-    font-size: 64px;
-    margin-bottom: 20px;
-  }
-
-  .ph-intro {
-    font-size: 15px;
-    max-width: 560px;
-  }
-
-  /* Blobs décoratifs agrandis */
-  .ph-blob {
-    width: 220px;
-    height: 220px;
-    top: 100px;
-    right: -60px;
-  }
-
-  .ph-blob-2 {
-    width: 180px;
-    height: 180px;
-  }
-
-  /* ---- BARRE DE FILTRES CATÉGORIES : centrée, plus aérée ---- */
-  .cat-bar {
-    justify-content: center;
-    overflow: visible;
+  /* Liens — encadrés par 2 liserés horizontaux pour respirer */
+  .footer-links {
+    display: flex;
+    gap: 40px;
     flex-wrap: wrap;
-    padding: 24px 40px;
-    margin: 0;
-    gap: 12px;
-  }
-
-  .cat-pill {
-    padding: 11px 22px;
-    font-size: 12px;
-  }
-
-  /* ---- LISTE TARIFS (.full-list) : centrée max 800px ---- */
-  .full-list {
-    max-width: 800px;
-    margin: 0 auto;
-    gap: 14px;
-  }
-
-  .full-item {
-    padding: 22px 26px;
-  }
-
-  .full-item-name {
-    font-size: 20px;
-  }
-
-  .full-item-desc {
-    font-size: 13px;
-  }
-
-  .full-item-price {
-    font-size: 24px;
-  }
-
-  /* ---- TABLEAU RETOUCHES : centré ---- */
-  .retouche-table {
-    max-width: 800px;
-    margin: 0 auto;
-  }
-
-  .retouche-header {
-    grid-template-columns: 1fr 120px 120px;
-    padding: 16px 22px;
-  }
-
-  .retouche-row {
-    grid-template-columns: 1fr 120px 120px;
-    padding: 18px 22px;
-  }
-
-  .retouche-row-name {
-    font-size: 18px;
-  }
-
-  /* ---- BLOC GUIDE MORPHOLOGIE : centré ---- */
-  .info-block {
-    max-width: 600px;
-    margin: 0 auto;
-    padding: 40px 32px;
-  }
-
-  .info-title {
-    font-size: 24px;
-  }
-
-  .info-text {
-    font-size: 14px;
-  }
-}
-
-
-/* ============================================================
-   PHASE 4 — RÉSERVATION (≥ 768px)
-   Tunnel 2 colonnes : étapes à gauche, récap sticky à droite.
-   ============================================================ */
-
-@media (min-width: 768px) {
-
-  /* ---- BARRE DE PROGRESSION : plus aérée ---- */
-  .steps-bar {
-    padding: 32px 60px;
-    max-width: 1000px;
-    margin: 0 auto;
-  }
-
-  .step-num {
-    width: 40px;
-    height: 40px;
-    font-size: 13px;
-  }
-
-  .step-label {
-    font-size: 11px;
-  }
-
-  .step-line {
-    max-width: 60px;
-  }
-
-  /* ---- SECTIONS D'ÉTAPE : centrées max 700px ---- */
-  /* Chaque étape devient une carte centrée pour un vrai look desktop */
-  .bk-step-section {
-    max-width: 700px;
-    margin: 0 auto;
-    padding: 40px;
-  }
-
-  /* ---- SÉLECTION DE PRESTATION : 2 colonnes ---- */
-  .presta-select {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-
-  .presta-option {
-    padding: 18px 20px;
-  }
-
-  .presta-option-name {
-    font-size: 17px;
-  }
-
-  /* ---- CALENDRIER + CRÉNEAUX : côte à côte ---- */
-  /* Le conteneur parent doit basculer en flex ; ici on stylise les enfants */
-  .calendar {
-    /* Le calendrier prend une largeur fixe à gauche */
-    max-width: 380px;
-  }
-
-  .cal-month {
-    font-size: 22px;
-  }
-
-  .cal-day {
-    font-size: 13px;
-  }
-
-  /* Créneaux plus aérés */
-  .slots-grid {
-    gap: 10px;
-  }
-
-  .slot {
-    padding: 11px 18px;
-    font-size: 13px;
-  }
-
-  /* ---- MODE DE PAIEMENT : reste 2 colonnes mais plus large ---- */
-  .payment-opts {
-    gap: 14px;
-  }
-
-  .payment-opt {
-    padding: 22px 18px;
-  }
-
-  .payment-opt-title {
-    font-size: 17px;
-  }
-
-  /* ---- RÉCAP + CONFIRMATION : centré ---- */
-  .recap-box {
-    padding: 28px;
-  }
-
-  .recap-title {
-    font-size: 22px;
-  }
-
-  .recap-row {
-    font-size: 13px;
-  }
-
-  .recap-total {
-    font-size: 32px;
-  }
-
-  /* ---- BOUTONS DE NAV ÉTAPES : plus larges ---- */
-  .bk-nav-row {
-    margin-top: 36px;
-  }
-
-  .btn-bk-next,
-  .btn-bk-prev {
-    padding: 14px 26px;
-    font-size: 12px;
-  }
-
-  /* ---- PAGES SHOW / SUCCESS : centrées max 600px ---- */
-  .success-wrap {
-    padding: 120px 40px 60px;
-    max-width: 700px;
-    margin: 0 auto;
-  }
-
-  .success-title {
-    font-size: 44px;
-  }
-
-  .success-sub {
-    font-size: 16px;
-  }
-
-  .success-recap {
-    padding: 28px;
-  }
-}
-
-
-/* ============================================================
-   PHASE 5 — ESPACE CLIENTE (≥ 768px)
-   Sidebar onglets + contenu, dashboard stats grille 4 col.
-   ============================================================ */
-
-@media (min-width: 768px) {
-
-  /* ---- HERO PROFIL ---- */
-  .profile-hero {
-    padding: 120px 40px 56px;
-  }
-
-  .avatar {
-    width: 96px;
-    height: 96px;
-    font-size: 36px;
-  }
-
-  .profile-name {
-    font-size: 36px;
-  }
-
-  .profile-since {
-    font-size: 13px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 28px 0;
     margin-bottom: 28px;
   }
 
-  /* Les stats du profil prennent plus d'espace */
-  .profile-stats {
-    max-width: 600px;
-    margin: 0 auto;
+  .footer-links a {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    transition: color 0.25s ease;
   }
 
-  .profile-stat-num {
-    font-size: 26px;
+  .footer-links a:hover { color: #fff; }
+
+  /* Copyright tout en bas, discret */
+  .footer-copy {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: rgba(255, 255, 255, 0.4);
   }
 
-  .profile-stat-label {
-    font-size: 10px;
+
+  /* ============================================================
+     PHASE 2.1 — HOMEPAGE : HERO 50/50 PLEIN ÉCRAN
+     Côté gauche : contenu textuel centré verticalement.
+     Côté droit : photo Syam qui prend toute la moitié de l'écran.
+     ============================================================ */
+
+  .hero {
+    /* Pleine hauteur de viewport, moins la nav fixe */
+    min-height: calc(100vh - var(--nav-h));
+    padding: 0;
+    margin: 0;
+    /* IMPORTANT : on n'utilise PAS de grid ici car .hero-photo est imbriqué
+       dans .hero-content dans le HTML. Un grid sur .hero ne contrôlerait
+       que .hero-content (enfant direct). On bascule donc en position
+       absolue pour .hero-photo (voir plus bas). */
+    display: block;
+    background: var(--color-nude);
+    overflow: hidden;
+    position: relative;
   }
 
-  /* ---- NAVIGATION INTERNE ---- */
-  /* Les onglets restent en haut en horizontal mais centrés */
-  .client-nav-inner {
-    max-width: 1200px;
-    margin: 0 auto;
+  /* Le grand "B." décoratif et l'accent sont cachés sur desktop —
+     on veut un hero épuré façon magazine */
+  .hero-big-b,
+  .hero-accent { display: none; }
+
+  /* ---- Côté gauche : contenu textuel (50% de largeur) ---- */
+  .hero-content {
+    /* IMPORTANT : position static (et non relative hérité du mobile)
+       pour que la .hero-photo en position absolute s'ancre à .hero
+       (section parent) et non à .hero-content (moitié gauche).
+       Sinon la photo se retrouve à l'intersection des deux moitiés
+       au lieu d'occuper la moitié droite complète. */
+    position: static;
+
+    /* Largeur strictement à 50% pour laisser l'autre moitié à la photo */
+    width: 50%;
+    max-width: 50%;
+    /* On force la même hauteur que le hero pour pouvoir centrer verticalement */
+    min-height: calc(100vh - var(--nav-h));
+    /* Empile les enfants en colonne centrée verticalement */
+    display: flex;
+    flex-direction: column;
     justify-content: center;
-    padding: 0 40px;
+    align-items: flex-start;
+    /* Padding asymétrique : plus à gauche, moins à droite (vers la photo) */
+    padding: 80px 80px 80px 100px;
+    margin: 0;
+    text-align: left;
+    /* Important : box-sizing pour que le padding soit inclus dans la largeur */
+    box-sizing: border-box;
+    /* Au-dessus de tout fond mais sous la photo (qui a z-index: 1) ne pose pas
+       de problème car ils occupent des moitiés différentes du viewport. */
+    z-index: 2;
   }
 
-  .client-nav-item {
-    padding: 16px 22px;
-    font-size: 12px;
+  /* Sup-titre uppercase fin (Technicienne du regard · Bordeaux) */
+  .hero-sup {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin-bottom: 32px;
   }
 
-  /* ---- CONTENU ESPACE CLIENTE : centré max 900px ---- */
-  /* On cible la section .sec qui suit .client-nav (pas de classe spécifique) */
-  /* À défaut on agrandit les composants individuels */
-
-  /* ---- CARTE FIDÉLITÉ ---- */
-  .fidelite-card {
-    max-width: 600px;
-    margin: 0 auto 24px;
-    padding: 32px 30px;
+  /* Titre H1 — Cormorant énorme, l'élément phare du hero */
+  .hero-h1 {
+    font-family: var(--font-serif);
+    font-size: 92px;
+    line-height: 0.98;
+    font-weight: 300;
+    letter-spacing: -2.5px;
+    margin-bottom: 32px;
+    color: var(--color-dark);
   }
 
-  /* ---- STATS FIDÉLITÉ : grille 4 colonnes en desktop ---- */
-  .fid-stats {
+  /* Paragraphe sous le titre */
+  .hero-p {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--color-muted);
+    margin-bottom: 40px;
+    max-width: 440px;
+  }
+
+  /* CTA primaire et secondaire restent leur style mobile,
+     mais on les met côte à côte au lieu d'empilés */
+  .hero-content .cta-primary {
+    display: inline-block;
+    margin-right: 12px;
+  }
+
+  /* ---- Côté droit : photo plein écran (positionnée absolue) ----
+     Le HTML place .hero-photo À L'INTÉRIEUR de .hero-content. Pour la
+     sortir visuellement et la faire occuper la moitié droite du hero,
+     on l'extrait du flux avec position: absolute (ancrée au parent .hero
+     qui a position: relative). */
+  .hero-photo {
+    position: absolute;
+    /* Collée au bord droit, du haut au bas du hero */
+    top: 0;
+    right: 0;
+    bottom: 0;
+    /* Moitié droite exacte */
+    width: 50%;
+    height: 100%;
+    max-width: none;
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: var(--color-sand);
+    aspect-ratio: auto;
+    /* Au-dessus du fond du hero, en-dessous du contenu textuel si overlap */
+    z-index: 1;
+  }
+
+  /* La photo elle-même remplit le conteneur, avec un léger zoom au hover */
+  .hero-photo .hero-eye-img,
+  .hero-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    /* Zoom permanent très léger pour effet "respirant" */
+    transform: scale(1.02);
+    transition: transform 1.4s ease;
+  }
+
+  .hero-photo:hover img {
+    transform: scale(1.06);
+  }
+
+  /* ---- "B." GÉANT EN FILIGRANE CÔTÉ GAUCHE ----
+     Pseudo-élément ::before du .hero (parent positionné). On le place
+     derrière le contenu textuel de la moitié gauche, façon couverture
+     de magazine avec lettrine décorative qui dépasse. */
+  .hero::before {
+    content: "B.";
+    position: absolute;
+    /* Ancré en haut-gauche, mais descendu pour aligner avec le titre */
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-serif);
+    font-style: italic;
+    /* Énorme — occupe presque toute la hauteur du hero */
+    font-size: 640px;
+    font-weight: 300;
+    line-height: 0.85;
+    letter-spacing: -30px;
+    /* Brun foncé translucide pour rester subtil mais perceptible */
+    color: rgba(46, 41, 38, 0.06);
+    /* Derrière le contenu textuel (z-index < hero-content qui est à 2) */
+    z-index: 1;
+    pointer-events: none;
+    user-select: none;
+    /* Important : ne crée pas de barre de scroll si dépasse */
+    overflow: hidden;
+  }
+
+
+  /* ============================================================
+     PHASE 2.2 — SOINS SIGNATURES (grille 4 colonnes)
+     Le carrousel mobile (.carousel) devient une grille statique
+     en desktop. On cache les contrôles (flèches + dots + swipe hint).
+     ============================================================ */
+
+  /* On force la grille (le carousel mobile utilise display: flex avec scroll) */
+  .carousel {
+    display: grid !important;
     grid-template-columns: repeat(4, 1fr);
-    max-width: 800px;
+    gap: 28px;
+    overflow: visible;
+    max-width: var(--container-max);
     margin: 0 auto;
-    gap: 14px;
+    padding: 0;
   }
 
-  .fid-stat-num {
-    font-size: 32px;
+  /* Cartes prestation : largeur full cellule + hover soigné */
+  .presta-card {
+    /* flex: none retire le min-width hérité du mode carousel */
+    flex: none;
+    width: 100%;
+    padding: 24px;
+    background: #fff;
+    /* Border-radius adouci, pas arrondi à fond façon mobile */
+    border-radius: 4px;
+    border: 1px solid var(--color-border);
+    transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+    cursor: pointer;
   }
 
-  /* ---- CARTES RDV ---- */
-  .rdv-card {
-    max-width: 700px;
-    margin: 0 auto 14px;
-    padding: 22px 24px;
+  /* Hover : la carte se soulève légèrement avec ombre douce */
+  .presta-card:hover {
+    border-color: var(--color-dark);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px -20px rgba(46, 41, 38, 0.15);
   }
 
-  .rdv-name {
-    font-size: 19px;
+  /* Image de la carte — clipping pour zoom au hover */
+  .presta-img {
+    overflow: hidden;
+    margin-bottom: 20px;
   }
 
-  /* ---- HISTORIQUE : liste centrée ---- */
-  .history-list {
-    max-width: 800px;
+  .presta-img .presta-photo,
+  .presta-img img {
+    transition: transform 0.6s ease;
+  }
+
+  .presta-card:hover .presta-img .presta-photo,
+  .presta-card:hover .presta-img img {
+    transform: scale(1.05);
+  }
+
+  /* Cacher les contrôles mobiles (flèches + dots) et le hint swipe */
+  .carousel-controls,
+  .swipe-hint { display: none; }
+
+
+  /* ============================================================
+     PHASE 2.3 — BLOCS FIDÉLITÉ + SHOP (arches éditoriales)
+     En mobile ils sont l'un sous l'autre. En desktop on les
+     conserve empilés MAIS on les agrandit et on les rend
+     vraiment cinématiques (pleine largeur, contenu centré).
+     ============================================================ */
+
+  .fid-block,
+  .shop-block {
+    max-width: var(--container-max);
     margin: 0 auto;
+    padding: 120px 80px 100px;
+    /* Arche bien arrondie en haut */
+    border-radius: 280px 280px 32px 32px;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+
+    /* ---- DÉGRADÉ RADIAL POUR LA PROFONDEUR ----
+       Center légèrement plus clair que les bords pour créer un effet
+       "spotlight" subtil, comme si une lumière chaude venait d'en haut.
+       Couleurs : warm brown 4a3424 → deep brown 3a2a1e → almost black 25180f */
+    background:
+      radial-gradient(ellipse at 50% 0%,
+        rgba(255, 220, 180, 0.08) 0%,
+        rgba(255, 220, 180, 0.02) 30%,
+        transparent 60%),
+      linear-gradient(180deg,
+        #4a3525 0%,
+        #3a2a1e 45%,
+        #2e1f15 100%);
+
+    /* ---- OMBRES INTÉRIEURES : RELIEF + VIGNETTE ----
+       1. Highlight chaud en haut (lumière qui tombe)
+       2. Vignette douce en bas (assombrissement des coins)
+       3. Ombre portée extérieure pour décoller du fond nude */
+    box-shadow:
+      inset 0 80px 100px -60px rgba(255, 220, 180, 0.15),
+      inset 0 -120px 120px -60px rgba(0, 0, 0, 0.35),
+      0 30px 80px -40px rgba(46, 41, 38, 0.35);
   }
 
-  .history-header {
-    padding: 18px 22px;
+  /* ---- WATERMARK "B." GÉANT EN FILIGRANE ----
+     Cormorant italique massif en arrière-plan. Opacité bumpée à 9%
+     pour qu'on le perçoive sans qu'il vole la vedette au contenu. */
+  .fid-block::before,
+  .shop-block::before {
+    content: "B.";
+    position: absolute;
+    /* Posé en bas-droite, partiellement caché — façon signature de couturier */
+    bottom: -120px;
+    right: -40px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 520px;
+    font-weight: 300;
+    line-height: 1;
+    /* Blanc plus présent + léger flou pour donner du grain */
+    color: rgba(255, 245, 230, 0.09);
+    letter-spacing: -16px;
+    z-index: -1;
+    pointer-events: none;
+    user-select: none;
   }
 
-  .history-name {
-    font-size: 19px;
-  }
-
-  /* Détails techniques : grille 4 colonnes en desktop */
-  .detail-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  /* ---- MESSAGES / NEWSLETTERS ---- */
-  .newsletter-list {
-    max-width: 800px;
-    margin: 0 auto;
-  }
-
-  .newsletter-item {
-    padding: 20px 24px;
-  }
-
-  .nl-title {
-    font-size: 18px;
-  }
-
-  /* ---- PROFIL : settings centrés ---- */
-  .settings-list {
-    max-width: 700px;
-    margin: 0 auto;
-  }
-
-  .setting-row {
-    padding: 18px 0;
-  }
-
-  .setting-label {
-    font-size: 14px;
-  }
-}
-
-
-/* ============================================================
-   PHASE 6 — ADMIN SYAM (≥ 768px)
-   Tableaux pleine largeur, navigation grid plus large.
-   ============================================================ */
-
-@media (min-width: 768px) {
-
-  /* ---- NAV ADMIN : plus aérée ---- */
-  .admin-nav {
-    padding: 18px 40px;
-  }
-
-  .admin-nav-logo {
+  /* ---- ORNEMENT DÉCORATIF EN HAUT DE L'ARCHE ----
+     Petite étoile ✦ flanquée de 2 traits horizontaux fins, façon
+     "section opener" magazine luxe. Construite via une seule chaîne
+     de caractères avec espacement large. */
+  .fid-block::after,
+  .shop-block::after {
+    content: "—— ✦ ——";
+    position: absolute;
+    top: 56px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-serif);
     font-size: 22px;
+    letter-spacing: 6px;
+    color: rgba(255, 245, 230, 0.45);
+    pointer-events: none;
+    z-index: 2;
+    /* Légère lueur pour le faire ressortir sur le fond brun */
+    text-shadow: 0 1px 12px rgba(255, 220, 180, 0.15);
   }
 
-  /* ---- HEADER ADMIN : plus grand ---- */
-  .admin-header {
-    padding: 28px 40px 32px;
+  /* Titres dans les blocs fidélité / shop — plus grands */
+  .fid-title,
+  .shop-title {
+    font-size: 60px;
+    line-height: 1.05;
+    margin-bottom: 22px;
+    /* S'assure d'être au-dessus du watermark */
+    position: relative;
+    z-index: 1;
   }
 
-  .admin-header-title {
-    font-size: 32px;
+  /* Sous-titre */
+  .fid-sub,
+  .shop-sub {
+    font-size: 16px;
+    line-height: 1.65;
+    max-width: 460px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 40px;
+    position: relative;
+    z-index: 1;
   }
 
-  .admin-header-sub {
-    font-size: 13px;
+  /* ---- MINI-LABEL "Fidélité" / "Boutique" avec liserés flanquants ----
+     On utilise flex pour pouvoir flanquer le texte de deux petits traits
+     horizontaux via ::before et ::after, façon "section opener" magazine. */
+  .fid-mini,
+  .shop-mini {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-bottom: 22px;
+    position: relative;
+    z-index: 1;
+    /* Centré dans le bloc */
+    margin-left: auto;
+    margin-right: auto;
   }
 
-  /* ---- STATS RAPIDES : grille 4 colonnes au lieu de 2x2 ---- */
-  .admin-stats {
+  .fid-mini::before,
+  .fid-mini::after,
+  .shop-mini::before,
+  .shop-mini::after {
+    content: "";
+    /* Petit trait horizontal de 30px à gauche et droite du label */
+    width: 30px;
+    height: 1px;
+    background: currentColor;
+    /* Légèrement transparent pour rester discret */
+    opacity: 0.4;
+  }
+
+  /* Boutons CTA — plus larges, hover lift */
+  .fid-btn,
+  .shop-btn {
+    padding: 16px 36px;
+    font-size: 11px;
+    letter-spacing: 1.6px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .fid-btn:hover,
+  .shop-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(255, 255, 255, 0.12);
+  }
+
+  /* Carrousel shop : devient une grille statique 4 colonnes */
+  .shop-carousel {
+    display: grid !important;
     grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    overflow: visible;
+    max-width: 880px;
+    margin: 40px auto 36px;
+    /* Désactive l'animation auto-scroll inutile en grille */
+    animation: none !important;
   }
 
-  /* La 2e ligne n'a plus besoin de border-top en mode 4 colonnes */
-  .admin-stat--border-top {
-    border-top: none;
+  /* ---- LIMITER LE NOMBRE DE CARTES VISIBLES À 4 ----
+     Le JS auto-scroll clone les originaux via cloneNode(true) qui copie
+     AUSSI l'attribut data-original="true" — du coup :not([data-original])
+     ne fonctionne pas pour distinguer originaux et clones.
+     On utilise nth-child(n+5) qui cache tout ce qui dépasse les 4
+     premiers éléments dans le DOM. Robuste quel que soit le nb de clones. */
+  .shop-carousel > .shop-card:nth-child(n+5) {
+    display: none !important;
   }
 
-  /* La 4e stat n'a pas de bordure droite */
-  .admin-stat:nth-child(4n) {
-    border-right: none;
+  /* Cartes shop : pleine largeur de cellule + hover lift subtil */
+  .shop-carousel > .shop-card {
+    flex: none;
+    width: 100%;
+    transition: transform 0.4s ease, background 0.4s ease;
   }
 
-  /* La 2e n'est plus la dernière, on lui remet la bordure */
-  .admin-stat:nth-child(2n) {
-    border-right: 1px solid rgba(255,255,255,0.08);
+  .shop-carousel > .shop-card:hover {
+    transform: translateY(-4px);
+    /* Fond légèrement plus clair au hover pour le pop */
+    background: rgba(255, 255, 255, 0.06);
   }
 
-  .admin-stat {
-    padding: 22px 16px;
+
+  /* ============================================================
+     PHASE 2.4 — SECTION LOCALISATION (carte + adresse)
+     Map pleine largeur (jusqu'au container max), label + adresse
+     centrés au-dessus / en-dessous.
+     ============================================================ */
+
+  /* Carte Google Maps : grande et large, format paysage */
+  .map-embed {
+    height: 480px;
+    max-width: var(--container-max);
+    margin: 40px auto 24px;
+    border-radius: 0;
+    /* Légère ombre pour décoller du fond nude */
+    box-shadow: 0 20px 40px -20px rgba(46, 41, 38, 0.15);
+    overflow: hidden;
   }
 
-  .admin-stat-num {
-    font-size: 32px;
+  /* L'iframe interne s'étire à la hauteur du conteneur parent */
+  .map-embed iframe {
+    height: 100% !important;
+    width: 100% !important;
   }
 
-  /* ---- SECTIONS ADMIN ---- */
-  .admin-sec {
-    padding: 32px 40px;
-    max-width: 1200px;
+  /* Lien "Ouvrir dans Google Maps" — centré, plus aéré */
+  .map-label {
+    display: inline-block;
+    margin: 0 auto 24px;
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+
+  /* Adresse finale — typographie éditoriale */
+  .addr-line {
+    font-size: 16px;
+    line-height: 1.7;
+    text-align: center;
+    max-width: 480px;
     margin: 0 auto;
   }
 
-  /* ---- GRILLE NAVIGATION TUILES : 4 colonnes ---- */
-  .admin-nav-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
+  .addr-line b {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-style: italic;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+
+  /* ============================================================
+     PHASE 2.5 — VIDÉO HOME (player natif)
+     Le partial shared/_video_player est affiché juste après le hero.
+     On le centre et on limite sa largeur pour ne pas trop dominer.
+     ============================================================ */
+
+  /* On cible n'importe quel <video> dans la section vidéo du home */
+  .home-video,
+  .video-player-wrap {
     max-width: 900px;
     margin: 0 auto;
   }
 
-  .admin-nav-tile {
-    padding: 26px 14px 22px;
+
+  /* ============================================================
+     FLASH MESSAGES — repositionnés en haut sous la nav
+     ============================================================ */
+
+  .flash {
+    bottom: auto;
+    top: calc(var(--nav-h) + 12px);
+    left: 50%;
+    transform: translateX(-50%);
+    right: auto;
+    max-width: 480px;
+    font-size: 13px;
+    padding: 14px 28px;
   }
 
-  .admin-nav-tile-icon {
-    font-size: 32px;
+
+  /* ============================================================
+     EN-TÊTES DE PAGE COMMUNS (prestations, galerie, etc.)
+     Toutes les pages avec .page-header partagent ce style.
+     ============================================================ */
+
+  .page-header {
+    padding: 100px var(--container-pad) 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
   }
 
-  .admin-nav-tile-label {
-    font-size: 10px;
-  }
-
-  /* ---- CARTES RDV ADMIN : pleine largeur ---- */
-  .admin-rdv-card {
-    max-width: 100%;
-    padding: 18px 22px;
-  }
-
-  .admin-rdv-heure {
-    width: 60px;
-    height: 60px;
-    font-size: 16px;
-  }
-
-  .admin-rdv-cliente {
-    font-size: 16px;
-  }
-
-  /* ---- LISTE CLIENTES : grille 2 colonnes ---- */
-  /* Plus efficace que des lignes pleine largeur sur grand écran */
-  .admin-user-card {
-    padding: 16px 22px;
-  }
-
-  /* ---- DATE NAV ---- */
-  .admin-date-nav {
-    padding: 16px 40px;
-  }
-
-  .admin-date-label {
-    font-size: 19px;
-  }
-
-  /* ---- FORMULAIRES ADMIN : centrés max 700px ---- */
-  .admin-field {
+  .ph-title {
+    font-family: var(--font-serif);
+    font-size: 72px;
+    line-height: 1.05;
+    font-weight: 300;
+    letter-spacing: -2px;
     margin-bottom: 20px;
   }
 
-  /* Les boutons d'action passent en ligne (3 côte à côte) au lieu d'empilés */
-  .btn-admin-confirmer,
-  .btn-admin-terminer,
-  .btn-admin-annuler,
-  .btn-admin-fiche {
-    display: inline-block;
-    width: auto;
-    padding: 12px 24px;
-    margin-right: 8px;
-  }
-}
-
-
-/* ============================================================
-   ADMIN ≥ 1024px : Layout 2 colonnes (sidebar + contenu)
-   ============================================================ */
-
-@media (min-width: 1024px) {
-
-  /* ---- ADMIN-PHONE devient un container 2 colonnes ---- */
-  /* Note : l'admin n'utilise pas encore de sidebar latérale dans le HTML.
-     On reste sur le layout vertical mais en pleine largeur centré. */
-  .admin-phone {
-    max-width: 1400px;
+  .ph-intro {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--color-muted);
+    max-width: 560px;
     margin: 0 auto;
   }
 
-  /* La grille des tuiles passe à 5 colonnes sur grand écran */
-  .admin-nav-grid {
-    grid-template-columns: repeat(5, 1fr);
+  /* Blobs décoratifs derrière les titres (existent en mobile) */
+  .ph-blob {
+    width: 280px;
+    height: 280px;
+    top: 60px;
+    right: -80px;
   }
-}
+
+  .ph-blob-2 {
+    width: 220px;
+    height: 220px;
+    left: -60px;
+    bottom: -40px;
+  }
+
+  /* Logo mini (utilisé sur certaines vues admin) plus grand */
+  .logo-mini {
+    font-size: 26px;
+  }
 
 
-/* ============================================================
-   PHASE 7 — PAGES STATIQUES (≥ 768px)
-   About 2 col, FAQ 2 col, galerie/shop grille 3-4 col, contact 2 col.
-   ============================================================ */
+  /* ============================================================
+     PHASE 3 — PRESTATIONS (catalogue)
+     Pills de filtre centrées + sticky, grille de tarifs centrée
+     max 900px, tableau retouches lisible.
+     ============================================================ */
 
-@media (min-width: 768px) {
+  /* Barre de filtres catégories — centrée + sticky sous la nav */
+  .cat-bar {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 24px var(--container-pad);
+    margin: 0;
+    /* Sticky en haut quand on scroll, juste sous la nav */
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 30;
+    background: rgba(247, 245, 242, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    overflow: visible;
+  }
 
-  /* ---- PAGE À PROPOS — Hero portrait ---- */
+  .cat-pill {
+    padding: 12px 24px;
+    font-size: 11.5px;
+    letter-spacing: 1.4px;
+    transition: all 0.3s ease;
+  }
+
+  .cat-pill:hover {
+    transform: translateY(-1px);
+  }
+
+  /* Bandeau "Offre du moment" : en mobile l'arche est très haute (180px),
+     ce qui devient disproportionné sur grand écran. On contraint la carte
+     au container 1100px centré et on aplatit l'arche (radius beaucoup plus
+     subtil) pour un rendu éditorial. */
+  .offer-sec {
+    padding: 60px var(--container-pad);
+    background: #fff;
+  }
+
+  .offer-card {
+    max-width: 1100px;
+    margin: 0 auto;
+    border-radius: 32px;
+    padding: 64px 48px;
+  }
+
+  .offer-card::before {
+    width: 220px;
+    height: 220px;
+    top: -60px;
+    right: -60px;
+  }
+
+  .offer-title {
+    font-size: 44px;
+    margin-bottom: 14px;
+  }
+
+  .offer-sub {
+    font-size: 15px;
+    max-width: 540px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 28px;
+  }
+
+  .offer-price {
+    font-size: 52px;
+    margin-bottom: 8px;
+  }
+
+  .offer-price-old {
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  /* Liste des prestations en tarifs */
+  .full-list {
+    max-width: 880px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .full-item {
+    padding: 26px 32px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .full-item:hover {
+    transform: translateX(4px);
+    box-shadow: 0 12px 32px -16px rgba(46, 41, 38, 0.12);
+  }
+
+  .full-item-name {
+    font-size: 22px;
+  }
+
+  .full-item-desc {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .full-item-price {
+    font-size: 26px;
+  }
+
+  /* Tableau retouches */
+  .retouche-table {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+
+  .retouche-header,
+  .retouche-row {
+    grid-template-columns: 1fr 140px 140px;
+    padding: 20px 28px;
+  }
+
+  .retouche-row-name {
+    font-size: 19px;
+  }
+
+  /* Bloc info "Guide morphologie" en bas de prestations */
+  .info-block {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 56px 48px;
+  }
+
+  .info-title {
+    font-size: 28px;
+  }
+
+  .info-text {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+
+  /* ============================================================
+     PHASE 4 — GALERIE (vitrine visuelle)
+     Masonry 4 colonnes, hover zoom, avant/après en grille,
+     vidéos en grille 4 col.
+     ============================================================ */
+
+  /* Barre de filtres galerie */
+  .filter-bar {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 24px var(--container-pad);
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 30;
+    background: rgba(247, 245, 242, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* Masonry 4 colonnes au lieu de 2 sur mobile */
+  .masonry {
+    columns: 4;
+    column-gap: 18px;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 0 var(--container-pad);
+  }
+
+  .masonry-item {
+    margin-bottom: 18px;
+    border-radius: 4px;
+    overflow: hidden;
+    /* Cassure de colonne propre pour masonry */
+    break-inside: avoid;
+    /* Hover éditorial : légère mise en avant */
+    transition: transform 0.5s ease, box-shadow 0.5s ease;
+    cursor: pointer;
+  }
+
+  .masonry-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px -20px rgba(46, 41, 38, 0.2);
+  }
+
+  /* Hauteurs ajustées pour respirer */
+  .masonry-item.tall   .masonry-bg,
+  .masonry-item.tall   .masonry-photo,
+  .masonry-item.tall   .masonry-bg-placeholder { height: 360px; }
+
+  .masonry-item.short  .masonry-bg,
+  .masonry-item.short  .masonry-photo,
+  .masonry-item.short  .masonry-bg-placeholder { height: 220px; }
+
+  .masonry-item.medium .masonry-bg,
+  .masonry-item.medium .masonry-photo,
+  .masonry-item.medium .masonry-bg-placeholder { height: 290px; }
+
+  /* Zoom subtil sur la photo au hover de l'item parent */
+  .masonry-item .masonry-photo {
+    transition: transform 0.7s ease;
+  }
+
+  .masonry-item:hover .masonry-photo {
+    transform: scale(1.04);
+  }
+
+  /* Avant/après — grille 2 col bien aérée */
+  .avap-wrap {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px;
+    overflow: visible;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 var(--container-pad);
+  }
+
+  .avap-card {
+    flex: none;
+  }
+
+  /* Vidéos — grille 4 col */
+  .video-row {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    overflow: visible;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 0 var(--container-pad);
+  }
+
+  .video-card {
+    flex: none;
+    transition: transform 0.3s ease;
+  }
+
+  .video-card:hover {
+    transform: translateY(-4px);
+  }
+
+
+  /* ============================================================
+     PHASE 5 — BOOKING (tunnel de réservation)
+     Barre d'étapes centrée, chaque étape en carte 720px, calendrier
+     plus large, créneaux en grille 4 col.
+     ============================================================ */
+
+  /* Barre de progression — centrée et plus aérée */
+  .steps-bar {
+    padding: 32px var(--container-pad);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .step-num {
+    width: 44px;
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .step-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+  }
+
+  .step-line {
+    max-width: 80px;
+  }
+
+  /* Section d'étape — carte centrée 720px de large */
+  .bk-step-section {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 48px 52px;
+    border-radius: 16px;
+  }
+
+  /* Sélection prestation — grille 2 col */
+  .presta-select {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .presta-option {
+    padding: 22px 24px;
+    transition: all 0.3s ease;
+  }
+
+  .presta-option:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px -12px rgba(46, 41, 38, 0.15);
+  }
+
+  .presta-option-name {
+    font-size: 18px;
+  }
+
+  /* Calendrier — plus large */
+  .calendar {
+    max-width: 440px;
+    margin: 0 auto;
+  }
+
+  .cal-month {
+    font-size: 24px;
+  }
+
+  .cal-day {
+    font-size: 14px;
+  }
+
+  /* Grille des créneaux — 4 colonnes */
+  .slots-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 12px;
+  }
+
+  .slot {
+    padding: 13px 18px;
+    font-size: 13px;
+    transition: all 0.25s ease;
+  }
+
+  /* Options de paiement */
+  .payment-opts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .payment-opt {
+    padding: 24px 22px;
+  }
+
+  .payment-opt-title {
+    font-size: 18px;
+  }
+
+  /* Récap final */
+  .recap-box {
+    padding: 32px 36px;
+    border-radius: 16px;
+  }
+
+  .recap-title {
+    font-size: 24px;
+  }
+
+  .recap-row {
+    font-size: 14px;
+  }
+
+  .recap-total {
+    font-size: 36px;
+  }
+
+  /* Boutons de navigation entre étapes */
+  .bk-nav-row {
+    margin-top: 40px;
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .btn-bk-next,
+  .btn-bk-prev {
+    padding: 16px 32px;
+    font-size: 12px;
+    transition: all 0.3s ease;
+  }
+
+  .btn-bk-next:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(46, 41, 38, 0.2);
+  }
+
+  /* Page de succès après réservation */
+  .success-wrap {
+    padding: 120px var(--container-pad) 80px;
+    max-width: 760px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .success-title {
+    font-family: var(--font-serif);
+    font-size: 56px;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+
+  .success-sub {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--color-muted);
+    margin-bottom: 36px;
+  }
+
+  .success-recap {
+    padding: 32px 36px;
+    border-radius: 16px;
+  }
+
+
+  /* ============================================================
+     PHASE 6 — SHOP (boutique)
+     Visuel carte cadeau plus grand, packs en grille 3 col,
+     produits routine en grille 4 col.
+     ============================================================ */
+
+  /* Navigation interne shop (onglets carte cadeau / packs / routine) */
+  .shop-nav-inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    justify-content: center;
+    padding: 0 var(--container-pad);
+    gap: 28px;
+  }
+
+  .shop-nav-item {
+    padding: 20px 26px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+  }
+
+  /* Visuel carte cadeau */
+  .gift-visual {
+    max-width: 520px;
+    margin: 0 auto 32px;
+    padding: 40px 44px;
+  }
+
+  .gift-visual-amount {
+    font-size: 64px;
+  }
+
+  /* Box carte cadeau */
+  .gift-card-box {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 52px 44px;
+    border-radius: 20px;
+  }
+
+  .gift-title {
+    font-size: 40px;
+  }
+
+  /* Packs — grille 3 colonnes */
+  .packs-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 0 var(--container-pad);
+  }
+
+  .packs-list > * {
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  .packs-list > *:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 48px -24px rgba(46, 41, 38, 0.18);
+  }
+
+  .pack-name {
+    font-size: 28px;
+  }
+
+  /* Produits routine — grille 4 colonnes */
+  .products-grid {
+    grid-template-columns: repeat(4, 1fr);
+    max-width: var(--container-max);
+    margin: 0 auto;
+    gap: 20px;
+    padding: 0 var(--container-pad);
+  }
+
+  .product-img {
+    height: 220px;
+  }
+
+  .product-name {
+    font-size: 19px;
+  }
+
+  /* Section CTA bas de page (commune à plusieurs pages) */
+  .cta-sec {
+    padding: 100px var(--container-pad);
+    text-align: center;
+  }
+
+  .cta-big {
+    font-family: var(--font-serif);
+    font-size: 56px;
+    line-height: 1.1;
+    letter-spacing: -1px;
+  }
+
+  .cta-sub {
+    font-size: 16px;
+    line-height: 1.7;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+
+  /* ============================================================
+     PHASE 7 — PAGES ÉDITORIALES (about, FAQ, contact, avis, morpho)
+     ============================================================ */
+
+  /* ---- ABOUT : portrait magazine 50/50 ---- */
   .portrait-hero {
-    padding-top: 100px;
+    padding-top: 80px;
   }
 
   .portrait-wrap {
-    /* Photo + texte côte à côte */
+    display: flex;
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    gap: 60px;
-    padding: 80px 40px;
-    max-width: 1200px;
+    gap: 80px;
+    padding: 80px var(--container-pad);
+    max-width: var(--container-max);
     margin: 0 auto;
   }
 
   .portrait-img {
-    width: 260px;
-    height: 320px;
+    width: 360px;
+    height: 460px;
     margin-bottom: 0;
     flex-shrink: 0;
+    border-radius: 4px;
+    object-fit: cover;
   }
 
   .portrait-name {
-    font-size: 64px;
+    font-size: 72px;
     text-align: left;
+    line-height: 1.05;
+    letter-spacing: -1.5px;
   }
 
   .portrait-sup,
@@ -1040,368 +1487,701 @@
     text-align: left;
   }
 
-  /* ---- VALEURS : grille 4 colonnes ---- */
+  /* Valeurs — grille 4 col */
   .values-grid {
     grid-template-columns: repeat(4, 1fr);
-    max-width: 1000px;
+    max-width: var(--container-max);
     margin: 0 auto;
-    gap: 16px;
+    gap: 20px;
+    padding: 0 var(--container-pad);
   }
 
   .value-card {
-    padding: 24px 18px;
+    padding: 28px 22px;
+    transition: transform 0.3s ease;
+  }
+
+  .value-card:hover {
+    transform: translateY(-4px);
   }
 
   .value-name {
-    font-size: 18px;
+    font-size: 20px;
   }
 
   .value-desc {
-    font-size: 12px;
+    font-size: 13px;
+    line-height: 1.6;
   }
 
-  /* ---- TIMELINE : centrée ---- */
+  /* Timeline */
   .timeline {
-    max-width: 700px;
+    max-width: 780px;
     margin: 0 auto;
   }
 
   .timeline-title {
-    font-size: 19px;
+    font-size: 21px;
   }
 
-  /* ---- STUDIO : image plus grande ---- */
+  /* Studio (galerie d'images) */
   .studio-img {
-    height: 360px;
-    border-radius: 32px;
-    max-width: 1000px;
-    margin: 0 auto 24px;
+    height: 480px;
+    border-radius: 4px;
+    max-width: var(--container-max);
+    margin: 0 auto 32px;
   }
 
   .studio-grid {
     grid-template-columns: repeat(4, 1fr);
-    max-width: 1000px;
-    margin: 0 auto 24px;
-    gap: 14px;
+    max-width: var(--container-max);
+    margin: 0 auto 32px;
+    gap: 16px;
+    padding: 0 var(--container-pad);
   }
 
   .studio-item {
-    height: 180px;
+    height: 220px;
   }
 
   .studio-addr {
-    max-width: 600px;
-    margin: 0 auto 20px;
-    padding: 24px;
+    max-width: 640px;
+    margin: 0 auto 24px;
+    padding: 32px;
   }
 
-  /* ---- PAGE FAQ : 2 colonnes ---- */
+  /* ---- FAQ : accordéon en 2 colonnes ---- */
   .faq-list {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    max-width: 1100px;
+    gap: 18px;
+    max-width: var(--container-max);
     margin: 0 auto;
+    padding: 0 var(--container-pad);
   }
 
   .faq-q {
-    padding: 22px 24px;
+    padding: 26px 28px;
+    transition: background 0.3s ease;
   }
 
   .faq-q-text {
-    font-size: 18px;
+    font-size: 19px;
   }
 
   .faq-a {
-    padding: 0 24px 22px;
-    font-size: 13px;
+    padding: 0 28px 26px;
+    font-size: 14px;
+    line-height: 1.7;
   }
 
-  /* ---- PAGE CONTACT : liens + formulaire en 2 colonnes ---- */
-  /* Quick links plus grands */
+  /* ---- CONTACT : liens rapides + formulaire ---- */
   .quick-links {
-    max-width: 600px;
-    margin: 0 auto 16px;
+    max-width: 720px;
+    margin: 0 auto 24px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    padding: 0 var(--container-pad);
   }
 
   .quick-link {
-    padding: 20px 22px;
+    padding: 24px 26px;
+    transition: transform 0.3s ease;
+  }
+
+  .quick-link:hover {
+    transform: translateY(-2px);
   }
 
   .quick-link-name {
-    font-size: 18px;
+    font-size: 19px;
   }
 
-  /* Formulaire + map côte à côte (on cible le wrapper de section) */
+  /* Champs de formulaire */
   .form-input,
   .form-select,
   .form-textarea {
-    padding: 16px 18px;
-    font-size: 14px;
+    padding: 16px 20px;
+    font-size: 15px;
   }
 
   .form-textarea {
-    height: 140px;
+    height: 160px;
   }
 
-  /* Carte d'horaires plus grande */
+  /* Carte horaires */
   .hours-card {
-    max-width: 600px;
+    max-width: 640px;
     margin: 0 auto;
-    padding: 28px;
+    padding: 32px 36px;
+    border-radius: 16px;
   }
 
   .hours-title {
-    font-size: 22px;
+    font-size: 24px;
   }
 
-  /* ---- PAGE AVIS ---- */
+  /* ---- AVIS : note + grille 2 colonnes ---- */
   .rating-hero {
-    max-width: 800px;
-    margin: 0 auto 32px;
-    padding: 48px 32px;
+    max-width: 880px;
+    margin: 0 auto 40px;
+    padding: 56px 40px;
+    border-radius: 20px;
   }
 
   .rating-score {
-    font-size: 96px;
+    font-size: 112px;
+    line-height: 1;
   }
 
   .rating-bars {
-    max-width: 700px;
-    margin: 0 auto 32px;
+    max-width: 720px;
+    margin: 0 auto 40px;
   }
 
-  /* Liste des avis en grille 2 colonnes */
   .avis-list {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px;
-    max-width: 1100px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+    max-width: var(--container-max);
     margin: 0 auto;
+    padding: 0 var(--container-pad);
   }
 
   .avis-card {
-    padding: 26px;
+    padding: 32px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .avis-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px -16px rgba(46, 41, 38, 0.15);
   }
 
   .avis-text {
-    font-size: 17px;
+    font-size: 18px;
+    line-height: 1.65;
   }
 
-  /* ---- PAGE GALERIE ---- */
-  .filter-bar {
-    justify-content: center;
-    flex-wrap: wrap;
-    padding: 24px 40px;
-  }
-
-  /* Masonry : 4 colonnes au lieu de 2 */
-  .masonry {
-    columns: 4;
-    column-gap: 14px;
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  .masonry-item {
-    margin-bottom: 14px;
-    border-radius: 18px;
-  }
-
-  /* Hauteurs de masonry plus grandes */
-  .masonry-item.tall   .masonry-bg,
-  .masonry-item.tall   .masonry-photo,
-  .masonry-item.tall   .masonry-bg-placeholder { height: 280px; }
-
-  .masonry-item.short  .masonry-bg,
-  .masonry-item.short  .masonry-photo,
-  .masonry-item.short  .masonry-bg-placeholder { height: 180px; }
-
-  .masonry-item.medium .masonry-bg,
-  .masonry-item.medium .masonry-photo,
-  .masonry-item.medium .masonry-bg-placeholder { height: 220px; }
-
-  /* Vidéos : carrousel devient grille 4 col */
-  .video-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-    overflow: visible;
-    max-width: 1000px;
-    margin: 0 auto;
-  }
-
-  .video-card {
-    flex: none;
-  }
-
-  /* Avant/Après en grille */
-  .avap-wrap {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-    overflow: visible;
+  /* ---- MORPHOLOGIE : guide pleine largeur ---- */
+  .steps-indicator {
+    padding: 32px var(--container-pad);
     max-width: 900px;
     margin: 0 auto;
-    padding: 0 0 16px;
   }
 
-  .avap-card {
-    flex: none;
-  }
-
-  /* ---- PAGE MORPHOLOGIE ---- */
-  .steps-indicator {
-    padding: 32px 60px;
-    max-width: 800px;
-    margin: 0 auto;
+  /* Fix : l'attribut HTML [hidden] est neutralisé par display: flex du mobile.
+     Stimulus pose hidden=true sur l'étape "Effet" tant que la technique n'est
+     pas "volume" — sans ce reset, on voit une étape "2" en double dans la
+     barre (Effet=2 ET Morphologie=2 renumérotée). */
+  .step-item[hidden],
+  .step-connector[hidden] {
+    display: none !important;
   }
 
   .step-circle {
-    width: 38px;
-    height: 38px;
+    width: 42px;
+    height: 42px;
+    font-size: 14px;
+  }
+
+  /* Étape 1 — Cartes "Cil à cil" / "Volume" : sur desktop pleine largeur,
+     elles deviennent énormes. On contraint la grille à un max-width centré
+     et on réduit la hauteur du bandeau image pour des cartes plus aérées. */
+  .tech-choice-grid {
+    max-width: 880px;
+    margin: 32px auto 0;
+    gap: 24px;
+    padding: 0 var(--container-pad);
+  }
+
+  .tech-choice-img {
+    height: 160px;
+  }
+
+  .tech-choice-body {
+    padding: 24px 28px 28px;
+  }
+
+  .tech-choice-name {
+    font-size: 26px;
+    margin-bottom: 10px;
+  }
+
+  .tech-choice-desc {
     font-size: 13px;
+    line-height: 1.6;
   }
 
   .techniques-carousel {
-    display: grid;
+    display: grid !important;
     grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
+    gap: 18px;
     overflow: visible;
-    padding: 0 40px 16px;
+    padding: 0 var(--container-pad);
     margin: 0 auto;
-    max-width: 1100px;
+    max-width: var(--container-max);
   }
 
   .tech-card {
     flex: none;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+    cursor: pointer;
+  }
+
+  .tech-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px -16px rgba(46, 41, 38, 0.15);
   }
 
   .tech-card-img {
-    height: 160px;
+    height: 200px;
   }
 
   .eye-grid {
     grid-template-columns: repeat(3, 1fr);
-    max-width: 900px;
-    margin: 0 auto 8px;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    gap: 18px;
+    padding: 0 var(--container-pad);
   }
 
   .result-card {
-    max-width: 800px;
-    margin: 0 auto 16px;
-    padding: 40px 32px;
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 56px 48px;
+    border-radius: 20px;
   }
 
   .result-eye-name {
-    font-size: 36px;
+    font-size: 44px;
   }
 
   .reco-grid {
     grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
   }
 
-  /* ---- PAGE SHOP ---- */
-  .shop-nav-inner {
-    justify-content: center;
-    padding: 0 40px;
+  /* Étape 4 — État vide + carte récap : sur desktop pleine largeur, ces blocs
+     deviennent monstrueux. On les contraint au même rail centré (max 880px). */
+  .recap-empty,
+  .recap-card {
+    max-width: 880px;
+    margin-left: auto;
+    margin-right: auto;
   }
 
-  .shop-nav-item {
-    padding: 18px 22px;
-    font-size: 12px;
+  .recap-empty {
+    padding: 56px 48px;
+    border-radius: 20px;
   }
 
-  /* Visuel carte cadeau plus grand */
-  .gift-visual {
-    max-width: 480px;
-    margin: 0 auto 24px;
-    padding: 32px 36px;
+  .recap-card {
+    padding: 56px 48px;
+    border-radius: 20px;
   }
 
-  .gift-visual-amount {
+  /* Encadré "Diagnostic personnalisé" sous la carte récap */
+  .diagnostic-box {
+    max-width: 880px;
+    margin: 32px auto 0;
+    padding: 24px 32px;
+    border-radius: 16px;
+  }
+
+  /* Section "Avant votre pose" — liste de conseils en cartes pleine largeur.
+     Sur desktop on garde une colonne unique mais centrée et lisible. */
+  .sec-cream .tip-card,
+  .tip-card {
+    max-width: 880px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 24px 32px;
+    border-radius: 16px;
+  }
+  .tip-card + .tip-card {
+    margin-top: 14px;
+  }
+
+
+  /* ============================================================
+     PHASE 8 — ESPACE CLIENTE
+     Layout sidebar verticale + contenu (planché en 2 colonnes).
+     ============================================================ */
+
+  /* Hero profil */
+  .profile-hero {
+    padding: 100px var(--container-pad) 56px;
+    text-align: center;
+  }
+
+  .avatar {
+    width: 112px;
+    height: 112px;
+    font-size: 42px;
+    margin: 0 auto 20px;
+  }
+
+  .profile-name {
     font-size: 48px;
+    letter-spacing: -1px;
   }
 
-  .gift-card-box {
-    max-width: 600px;
+  .profile-since {
+    font-size: 13px;
+    margin-bottom: 32px;
+  }
+
+  .profile-stats {
+    max-width: 720px;
     margin: 0 auto;
-    padding: 44px 36px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
   }
 
-  .gift-title {
+  .profile-stat-num {
     font-size: 32px;
   }
 
-  /* Packs : grille 3 colonnes */
-  .packs-list {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    max-width: 1100px;
+  .profile-stat-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+  }
+
+  /* Onglets espace cliente — sticky sous la nav */
+  .client-nav-inner {
+    max-width: var(--container-max);
     margin: 0 auto;
+    justify-content: center;
+    padding: 0 var(--container-pad);
+    gap: 8px;
   }
 
-  .pack-name {
-    font-size: 26px;
+  .client-nav-item {
+    padding: 18px 26px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
   }
 
-  /* Produits routine : grille 4 colonnes */
-  .products-grid {
+  /* Carte fidélité */
+  .fidelite-card {
+    max-width: 720px;
+    margin: 0 auto 28px;
+    padding: 40px 36px;
+    border-radius: 20px;
+  }
+
+  /* Stats fidélité — grille 4 col */
+  .fid-stats {
     grid-template-columns: repeat(4, 1fr);
-    max-width: 1100px;
+    max-width: 900px;
     margin: 0 auto;
     gap: 16px;
   }
 
-  .product-img {
-    height: 180px;
+  .fid-stat-num {
+    font-size: 36px;
   }
 
-  .product-name {
-    font-size: 18px;
+  /* Cartes RDV */
+  .rdv-card {
+    max-width: 800px;
+    margin: 0 auto 16px;
+    padding: 26px 30px;
+    transition: transform 0.3s ease;
   }
 
-  /* ---- CTA section bas de page ---- */
-  .cta-sec {
-    padding: 80px 40px;
+  .rdv-card:hover {
+    transform: translateY(-2px);
   }
 
-  .cta-big {
-    font-size: 48px;
+  .rdv-name {
+    font-size: 20px;
   }
 
-  .cta-sub {
+  /* Historique des soins */
+  .history-list {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .history-header {
+    padding: 22px 28px;
+  }
+
+  .history-name {
+    font-size: 20px;
+  }
+
+  /* Fiche technique — grille 4 col */
+  .detail-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  /* Newsletters / messages */
+  .newsletter-list {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .newsletter-item {
+    padding: 24px 28px;
+    transition: transform 0.3s ease;
+  }
+
+  .newsletter-item:hover {
+    transform: translateX(4px);
+  }
+
+  .nl-title {
+    font-size: 19px;
+  }
+
+  /* Profil (settings) */
+  .settings-list {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .setting-row {
+    padding: 22px 0;
+  }
+
+  .setting-label {
     font-size: 15px;
-    max-width: 560px;
-    margin-left: auto;
-    margin-right: auto;
   }
-}
 
 
-/* ============================================================
-   FORMULAIRES D'AUTHENTIFICATION DEVISE (≥ 768px)
-   Sign in / Sign up centrés en carte sur grand écran.
-   ============================================================ */
+  /* ============================================================
+     PHASE 9 — ADMIN (Syam)
+     Tableau de bord avec stats sur 4 col, navigation tuiles 5 col,
+     listes des RDV et clientes plus aérées.
+     ============================================================ */
 
-@media (min-width: 768px) {
+  /* Nav admin — plus aérée */
+  .admin-nav {
+    padding: 20px var(--container-pad);
+  }
 
-  /* Carte d'auth centrée max 480px (les vues utilisent .sec) */
+  .admin-nav-logo {
+    font-size: 24px;
+  }
+
+  /* Header admin */
+  .admin-header {
+    padding: 32px var(--container-pad) 36px;
+  }
+
+  .admin-header-title {
+    font-family: var(--font-serif);
+    font-size: 40px;
+    line-height: 1.1;
+  }
+
+  .admin-header-sub {
+    font-size: 13px;
+  }
+
+  /* Stats rapides — grille 4 col */
+  .admin-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .admin-stat {
+    padding: 24px 18px;
+  }
+
+  .admin-stat-num {
+    font-size: 36px;
+  }
+
+  /* Compense les border-top inutiles en 4 col */
+  .admin-stat--border-top {
+    border-top: none;
+  }
+
+  .admin-stat:nth-child(4n) {
+    border-right: none;
+  }
+
+  .admin-stat:nth-child(2n) {
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* Sections admin */
+  .admin-sec {
+    padding: 36px var(--container-pad);
+    max-width: var(--container-max);
+    margin: 0 auto;
+  }
+
+  /* Navigation par tuiles — 5 col sur grand écran */
+  .admin-nav-grid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .admin-nav-tile {
+    padding: 28px 16px 24px;
+    transition: transform 0.3s ease, background 0.3s ease;
+  }
+
+  .admin-nav-tile:hover {
+    transform: translateY(-4px);
+  }
+
+  .admin-nav-tile-icon {
+    font-size: 36px;
+  }
+
+  .admin-nav-tile-label {
+    font-size: 10.5px;
+    letter-spacing: 1.5px;
+  }
+
+  /* Cartes RDV admin */
+  .admin-rdv-card {
+    max-width: 100%;
+    padding: 20px 26px;
+  }
+
+  .admin-rdv-heure {
+    width: 64px;
+    height: 64px;
+    font-size: 17px;
+  }
+
+  .admin-rdv-cliente {
+    font-size: 17px;
+  }
+
+  /* Cartes clientes */
+  .admin-user-card {
+    padding: 18px 26px;
+  }
+
+  /* Navigation date (planning du jour) */
+  .admin-date-nav {
+    padding: 18px var(--container-pad);
+  }
+
+  .admin-date-label {
+    font-size: 20px;
+  }
+
+  /* Formulaires admin */
+  .admin-field {
+    margin-bottom: 22px;
+  }
+
+  /* Boutons d'action en ligne (au lieu d'empilés) */
+  .btn-admin-confirmer,
+  .btn-admin-terminer,
+  .btn-admin-annuler,
+  .btn-admin-fiche {
+    display: inline-block;
+    width: auto;
+    padding: 14px 28px;
+    margin-right: 10px;
+    transition: all 0.3s ease;
+  }
+
+  .btn-admin-confirmer:hover,
+  .btn-admin-terminer:hover,
+  .btn-admin-fiche:hover {
+    transform: translateY(-1px);
+  }
+
+  /* Container admin centré */
+  .admin-phone {
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+
+  /* ============================================================
+     PHASE 10 — PAGES AUTH (Devise sign in / sign up)
+     ============================================================ */
+
   .auth-field {
-    margin-bottom: 18px;
+    margin-bottom: 20px;
   }
 
   .auth-input {
-    padding: 14px 16px;
+    padding: 16px 20px;
     font-size: 15px;
   }
 
   .auth-submit {
-    padding: 16px;
+    padding: 18px;
     font-size: 13px;
+    letter-spacing: 1.5px;
+    transition: all 0.3s ease;
   }
 
-  /* On laisse les vues Devise dans leur conteneur .sec actuel,
-     mais on limite la largeur du contenu de la section pour un look "carte" */
+  .auth-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(46, 41, 38, 0.2);
+  }
+
+
+  /* ============================================================
+     PHASE 11 — FINITIONS GLOBALES
+     Hover states cohérents, transitions, focus states.
+     ============================================================ */
+
+  /* Tous les liens dans les sections .sec ont une transition douce */
+  .sec a {
+    transition: color 0.25s ease, opacity 0.25s ease;
+  }
+
+  /* Boutons CTA primaires — hover lift partout */
+  .cta-primary,
+  .fid-btn,
+  .shop-btn,
+  .presta-btn {
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+  }
+
+  .cta-primary:hover,
+  .presta-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(46, 41, 38, 0.18);
+  }
+
+  /* Focus states accessibles (clavier) */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Scrollbar customisée (Webkit) — discrète et alignée sur la charte */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-nude);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 10px;
+    border: 2px solid var(--color-nude);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-accent);
+  }
+
 }

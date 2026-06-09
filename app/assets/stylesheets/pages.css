@@ -1120,6 +1120,15 @@
   flex: 1;
 }
 
+/* Fix : l'attribut HTML [hidden] est neutralisé par display: flex ci-dessus.
+   Stimulus pose hidden=true sur l'étape "Effet" tant que la technique n'est
+   pas "volume". Sans ce reset, on voit une étape "2" en double dans la barre
+   (Effet=2 ET Morphologie renumérotée=2). */
+.step-item[hidden],
+.step-connector[hidden] {
+  display: none !important;
+}
+
 /* Cercle de numéro d'étape */
 .step-circle {
   width: 30px;
